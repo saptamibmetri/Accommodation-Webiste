@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Listings</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="/admin/all_listings.css" />
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- HEADER -->
+    <div class="header">
+      <h1>All Listings</h1>
+      <a href="/admin/listing/new" class="add-btn">+ Add Listing</a>
+    </div>
+
+    <!-- GRID -->
+    <div class="grid">
+
+      <% if (listings.length === 0) { %>
+        <p>No listings found</p>
+      <% } %>
+
+      <% listings.forEach(listing => { %>
+
+
+
+        <div class="card">
+
+          <!-- IMAGE -->
+          <div class="image">
+            <img 
+              src="/images/room.jpg" 
+              alt="listing"
+            />
+
+            <span class="category-badge">
+        <%= listing.propertyType %>
+           </span>
+            <!-- STATUS -->
+            <span class="badge <%= listing.status %>">
+                <%= listing.status.charAt(0).toUpperCase() + listing.status.slice(1) %> 
+            </span>
+
+          
+            
+          </div>
+
+          <!-- CONTENT -->
+          <div class="content">
+
+            <!-- TITLE -->
+            <h2><%= listing.title %></h2>
+
+            <!-- LOCATION -->
+            <p class="location">
+              📍 <%= listing.location.area %>, <%= listing.location.city %>
+            </p>
+
+            <!-- DESCRIPTION -->
+            <p class="desc">
+              <%= listing.description.substring(0, 90) %>...
+            </p>
+
+            <!-- FACILITIES -->
+            <div class="facilities">
+              <% if (listing.facilities && listing.facilities.length > 0) { %>
+                <% listing.facilities.slice(0, 3).forEach(f => { %>
+                   
+                  <span><%= f.icon %>  <%= f.name %></span>
+                <% }) %>
+              <% } else { %>
+                <span>No Facilities</span>
+              <% } %>
+            </div>
+
+            <!-- BOTTOM -->
+            <div class="bottom">
+
+              <!-- PRICE -->
+              <h3>₹<%= listing.monthlyRent %>/mo</h3>
+
+              <!-- ACTIONS -->
+              <div class="actions">
+                <a href="/admin/listing/<%= listing._id %>" class="details">Details</a>
+                <a href="/admin/listing/edit/<%= listing._id %>" class="edit">Edit</a>
+                <a href="/admin/listing/delete/<%= listing._id %>" class="delete">Delete</a>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      <% }) %>
+
+    </div>
+  </div>
+
+</body>
+</html>

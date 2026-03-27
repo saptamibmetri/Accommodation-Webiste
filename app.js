@@ -5,6 +5,17 @@ const app = express();
 const port = 8080;
 const Listing = require("./models/admin/listing")
 
+app.use(express.urlencoded({ extended: true }));
+app.use("/uploads", express.static("uploads"));
+
+// Path //
+const path = require("path");
+
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
+
+// public //
+app.use(express.static(path.join(__dirname, "public")));
 
 // Server Start
 app.listen(port, () => {
@@ -29,12 +40,15 @@ async function main() {
   await mongoose.connect(dburl);
 }
 
+
+
+const Facility = require("./models/admin/facility");
 app.get("/testlisting", async (req, res) => {
   try {
     let simplelisting = new Listing({
       title: "Boys PG near MIT College",
       description: "Clean and affordable PG with food and WiFi included.",
-      propertyType: "boys_pg",
+      propertyType: "Boys PG",
       roomCapacity: 2,
       monthlyRent: 7500,
       deposit: 5000,
@@ -47,29 +61,23 @@ app.get("/testlisting", async (req, res) => {
 
       contactNumber: "9876543210",
 
-      facilities: [],
+      // 🔥 ADD FACILITY OBJECT IDS HERE
+      facilities: [
+        "69c0066ebd817f461cb84e90", // wifi
+        "69c0066ebd817f461cb84e93", // ac
+        "69c0066ebd817f461cb84e99", // parking
+        "69c0066ebd817f461cb84e9c"  // food
+      ],
 
       nearbyPlaces: [
-        {
-          name: "MIT College",
-          type: "college",
-          distance: 0.5
-        },
-        {
-          name: "DMart",
-          type: "mall",
-          distance: 1.2
-        },
-        {
-          name: "Bus Stop",
-          type: "transport",
-          distance: 0.2
-        }
+        { name: "MIT College", type: "college", distance: 0.5 },
+        { name: "DMart", type: "mall", distance: 1.2 },
+        { name: "Bus Stop", type: "transport", distance: 0.2 }
       ],
 
       images: [
         {
-          url: "https://www.google.com/url?sa=t&source=web&rct=j&url=https%3A%2F%2Fwww.your-space.in%2Fblogs%2Fimportant-things-to-have-at-hand-when-shifting-into-a-pg-hostel%2F&ved=0CBYQjRxqFwoTCPi7lI25s5MDFQAAAAAdAAAAABAH&opi=89978449",
+          url: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2",
           public_id: "pg1"
         }
       ],
@@ -81,12 +89,68 @@ app.get("/testlisting", async (req, res) => {
     await simplelisting.save();
 
     res.send(simplelisting);
+
   } catch (err) {
     res.status(500).send(err.message);
   }
 });
 
-const adminlisting = require("./routes/admin/listing.routes");
+app.get("/testfacility", async (req, res) => {
+  try {
+    const facilities = [
+      {
+        name: "wif",
+        icon: "🛜"
+      },
+      {
+        name: "a",
+        icon: "🌬️"
+      },
+      {
+        name: "laundr",
+        icon: "🅿️"
+      },
+      {
+        name: "parkin",
+        icon: "🧺"
+      },
+      {
+        name: "foo",
+        icon: "🍱"
+      },
+      {
+        name: "cct",
+        icon: "📹"
+      },
+      {
+        name: "ower backup",
+        icon: "🔋"
+      }
+    ];
 
-app.use('/admin/listing',adminlisting)
+    // Insert without duplicates
+    const inserted = [];
 
+    for (let f of facilities) {
+      const exists = await Facility.findOne({ name: f.name });
+      if (!exists) {
+        const newFacility = new Facility(f);
+        await newFacility.save();
+        inserted.push(newFacility);
+      }
+    }
+
+    res.send({
+      message: "Facilities added successfully",
+      data: inserted
+    });
+
+  } catch (err) {
+    res.status(500).send(err.message);
+  }
+});
+
+
+const listingRoutes = require("./routes/admin/listing.routes");
+
+app.use("/admin/listing", listingRoutes);

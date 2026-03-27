@@ -17,7 +17,7 @@ const listingSchema = new mongoose.Schema(
 
     propertyType: {
       type: String,
-      enum: ["boys_pg", "girls_pg", "flat"],
+      enum: ["Boys PG", "Girls PG", "Flat"],
       required: true,
       index: true,
     },
@@ -120,7 +120,7 @@ const listingSchema = new mongoose.Schema(
       type: String,
       enum: ["available", "occupied"],
       default: "available",
-    //   index: true,
+      index: true,
     },
 
     availableFrom: {
@@ -133,7 +133,7 @@ const listingSchema = new mongoose.Schema(
 );
 
 // 🔥 Index for nearby search
-listingSchema.index({ "nearbyPlaces.type": 1 });
+// listingSchema.index({ "nearbyPlaces.type": 1 });
 
 const Listing = mongoose.model("Listing", listingSchema);
 module.exports = Listing;

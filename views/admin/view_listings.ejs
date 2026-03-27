@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="/admin/view_listings.css">
+</head>
+<body>
+    <div class="container">
+
+  <!-- LEFT -->
+  <div class="left">
+
+    <!-- IMAGE -->
+    <div class="image-box">
+      <img src="/images/room.jpg" alt="room">
+    </div>
+
+    <!-- TITLE -->
+    <div class="title-section">
+      <span class="badge"><%= listings.propertyType %></span>
+      <span class="status"><%= listings.status.charAt(0).toUpperCase() + listings.status.slice(1) %></span>
+
+      <h1><%= listings.title %></h1>
+
+      <p class="location">
+        📍 <%= listings.location.address %>, <%= listings.location.area %>, <%= listings.location.city %>
+      </p>
+    </div>
+
+    <!-- INFO CARDS -->
+    <div class="info-grid">
+      
+
+      <div class="info-card">
+        <p>Occupancy</p>
+        <h3><%= listings.roomCapacity %> / Per Room</h3>
+      </div>
+
+      <div class="info-card">
+        <p>Area</p>
+        <h3><%= listings.location.area %></h3>
+      </div>
+
+      <div class="info-card">
+        <p>City</p>
+        <h3><%= listings.location.city %></h3>
+      </div>
+    </div>
+
+    <!-- FACILITIES -->
+    <h2>Facilities</h2>
+
+    <div class="facilities-grid">
+      <% listings.facilities.forEach(f => { %>
+        <div class="facility">
+          <span class="icon"><%= f.icon %></span>
+          <span><%= f.name.charAt(0).toUpperCase() + f.name.slice(1)  %></span>
+        </div>
+      <% }) %>
+    </div>
+
+    <!-- DESCRIPTION -->
+    <h2>About This Property</h2>
+    <p class="desc"><%= listings.description %></p>
+
+    <!-- NEARBY -->
+    <h2>Nearby Places</h2>
+    <div class="nearby">
+      <% listings.nearbyPlaces.forEach(p => { %>
+        <span class="chip">
+          <%= p.name %> (<%= p.distance %> km)
+        </span>
+      <% }) %>
+    </div>
+
+  </div>
+
+  <!-- RIGHT SIDEBAR -->
+  <div class="right">
+
+    <div class="card">
+    <h3>Monthly Rent</h3>
+      <h2>₹<%= listings.monthlyRent %></h2>
+      <p>Deposit: ₹<%= listings.deposit %></p>
+
+      <a href="tel:<%= listings.contactNumber %>" class="btn call">
+        📞 <%= listings.contactNumber %>
+      </a>
+
+      <a href="https://wa.me/<%= listings.contactNumber %>" class="btn whatsapp">
+        WhatsApp
+      </a>
+
+      
+    </div>
+
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,170 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: radial-gradient(circle at top, #0f172a, #020617);
+  color: #e2e8f0;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+  padding: 50px 20px;
+}
+
+.form {
+  background: rgba(17, 24, 39, 0.85);
+  backdrop-filter: blur(14px);
+  border-radius: 20px;
+  padding: 35px;
+}
+
+h1 {
+  font-size: 28px;
+  margin-bottom: 25px;
+}
+
+h2 {
+  margin: 30px 0 10px;
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+.grid-2,
+.grid-3 {
+  display: grid;
+  gap: 15px;
+}
+
+.grid-2 { grid-template-columns: 1fr 1fr; }
+.grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #1e293b;
+  background: #020617;
+  color: white;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #3b82f6;
+  outline: none;
+}
+
+/* FACILITIES */
+.facilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chip {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid #1e293b;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chip input {
+  display: none;
+}
+
+.chip:has(input:checked),
+.chip.active {
+  background: #3b82f6;
+  color: white;
+}
+
+.chip:hover {
+  border-color: #3b82f6;
+}
+
+/* CUSTOM */
+.custom-box {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.custom-box input {
+  flex: 1;
+}
+
+.custom-box button {
+  padding: 10px;
+  border-radius: 10px;
+  background: #1e293b;
+  color: white;
+  cursor: pointer;
+}
+
+.custom-box button:hover {
+  background: #3b82f6;
+}
+
+/* NEARBY */
+.nearby-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 100px;
+  gap: 10px;
+  margin-top: 10px;
+  background: rgba(30, 41, 59, 0.4);
+  padding: 10px;
+  border-radius: 10px;
+}
+
+/* BUTTON */
+.add-btn {
+  margin-top: 10px;
+  border: 1px dashed #3b82f6;
+  background: transparent;
+  color: #3b82f6;
+  padding: 10px;
+  width: 100%;
+}
+
+.add-btn:hover {
+  background: rgba(59, 130, 246, 0.1);
+}
+
+/* FILE */
+input[type="file"] {
+  margin-top: 10px;
+}
+
+/* SUBMIT */
+.submit {
+  margin-top: 25px;
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  background: #3b82f6;
+  border: none;
+  color: white;
+  cursor: pointer;
+}
+
+.submit:hover {
+  background: #2563eb;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .grid-2,
+  .grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
