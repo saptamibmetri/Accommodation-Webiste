@@ -11,6 +11,11 @@ app.use("/uploads", express.static("uploads"));
 // Path //
 const path = require("path");
 
+const methodOverride = require("method-override");
+
+// 🔥 add this
+app.use(methodOverride("_method"));
+
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 

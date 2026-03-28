@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <title>Admin Listings</title>
 
+  <!-- ✅ IMPORTANT (fix mobile) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <!-- Google Font -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 
@@ -29,68 +32,55 @@
 
       <% listings.forEach(listing => { %>
 
-
-
         <div class="card">
 
           <!-- IMAGE -->
           <div class="image">
-            <img 
-              src="/images/room.jpg" 
-              alt="listing"
-            />
+            <img src="/images/room.jpg" alt="listing"/>
 
             <span class="category-badge">
-        <%= listing.propertyType %>
-           </span>
-            <!-- STATUS -->
-            <span class="badge <%= listing.status %>">
-                <%= listing.status.charAt(0).toUpperCase() + listing.status.slice(1) %> 
+              <%= listing.propertyType %>
             </span>
 
-          
-            
+            <span class="badge <%= listing.status %>">
+              <%= listing.status.charAt(0).toUpperCase() + listing.status.slice(1) %>
+            </span>
           </div>
 
           <!-- CONTENT -->
           <div class="content">
 
-            <!-- TITLE -->
             <h2><%= listing.title %></h2>
 
-            <!-- LOCATION -->
             <p class="location">
               📍 <%= listing.location.area %>, <%= listing.location.city %>
             </p>
 
-            <!-- DESCRIPTION -->
             <p class="desc">
               <%= listing.description.substring(0, 90) %>...
             </p>
 
-            <!-- FACILITIES -->
             <div class="facilities">
               <% if (listing.facilities && listing.facilities.length > 0) { %>
                 <% listing.facilities.slice(0, 3).forEach(f => { %>
-                   
-                  <span><%= f.icon %>  <%= f.name %></span>
+                  <span><%= f.icon %> <%= f.name %></span>
                 <% }) %>
               <% } else { %>
                 <span>No Facilities</span>
               <% } %>
             </div>
 
-            <!-- BOTTOM -->
             <div class="bottom">
 
-              <!-- PRICE -->
               <h3>₹<%= listing.monthlyRent %>/mo</h3>
 
-              <!-- ACTIONS -->
               <div class="actions">
                 <a href="/admin/listing/<%= listing._id %>" class="details">Details</a>
-                <a href="/admin/listing/edit/<%= listing._id %>" class="edit">Edit</a>
-                <a href="/admin/listing/delete/<%= listing._id %>" class="delete">Delete</a>
+                <a href="/admin/listing/<%= listing._id %>/edit" class="edit">Edit</a>
+
+                <form action="/admin/listing/<%= listing._id %>?_method=DELETE" method="POST" class="delete-form">
+                  <button type="submit" class="delete">Delete</button>
+                </form>
               </div>
 
             </div>
