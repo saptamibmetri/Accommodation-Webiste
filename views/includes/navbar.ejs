@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="/user/navbar.css">
+</head>
+<body>
+    <nav class="navbar">
+  <div class="nav-container">
+
+    <!-- Logo -->
+    <div class="logo">
+      <a href="/">
+        <span class="logo-icon">🏠</span>
+        <span class="logo-text">NestiGo</span>
+      </a>
+    </div>
+
+    <!-- Links -->
+    <ul class="nav-links">
+      <li><a href="/listing" class="active">Home</a></li>
+      <li><a href="/listing">Listings</a></li>
+    </ul>
+
+    <!-- CTA (optional future use)
+    <div class="nav-actions">
+      <a href="/login" class="btn-outline">Login</a>
+      <a href="/signup" class="btn-primary">Sign Up</a>
+    </div> -->
+
+    <!-- Mobile Toggle -->
+    <div class="menu-toggle" onclick="toggleMenu()">
+      ☰
+    </div>
+
+  </div>
+</nav>
+
+<script>
+  function toggleMenu() {
+    document.querySelector(".nav-links").classList.toggle("active");
+  }
+</script>
+</body>
+</html>

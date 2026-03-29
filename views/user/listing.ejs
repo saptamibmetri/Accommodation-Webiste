@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+
+  <!-- SEO -->
+  <title>Find Student PGs & Flats | No Brokerage | NestiGo</title>
+  <meta name="description" content="Find verified PGs, boys PG, girls PG and flats near you. Zero brokerage. Student-friendly stays across India.">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Font -->
+   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="/user/listing.css" />
+</head>
+
+<body>
+<%- include("../includes/navbar") %>
+  <!-- HERO -->
+  <section class="hero">
+    <h1>
+      Find Your Perfect <br>
+      <span>Student Stay</span>
+    </h1>
+
+    <p>Verified PGs & Flats near your college. <b>Zero brokerage</b>. Student-friendly stays.</p>
+
+    <!-- FILTER -->
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterListings('all', event)">All</button>
+      <button class="filter-btn" onclick="filterListings('boys', event)">Boys PG</button>
+      <button class="filter-btn" onclick="filterListings('girls', event)">Girls PG</button>
+    </div>
+  </section>
+
+
+  <!-- LISTINGS -->
+  <section class="container">
+
+    <div class="grid">
+
+      <% listings.forEach(listing => { %>
+
+        <article class="card" data-type="<%= listing.propertyType.toLowerCase() %>">
+
+          <div class="image">
+            <img src="/images/room.webp" alt="<%= listing.title %>">
+
+            <span class="category-badge">
+              <%= listing.propertyType %>
+            </span>
+
+            <span class="badge <%= listing.status %>">
+              <%= listing.status.charAt(0).toUpperCase() + listing.status.slice(1) %>
+            </span>
+          </div>
+
+          <div class="content">
+            <h2><%= listing.title %></h2>
+
+            <p class="location">
+              📍 <%= listing.location.area %>, <%= listing.location.city %>
+            </p>
+
+            <p class="desc">
+              <%= listing.description.substring(0, 80) %>...
+            </p>
+
+            <div class="facilities">
+              <% if (listing.facilities?.length) { %>
+                <% listing.facilities.slice(0, 3).forEach(f => { %>
+
+                  <span> <%= f.icon %>  <%= f.name.charAt(0).toUpperCase() + f.name.slice(1)  %></span>
+                <% }) %>
+              <% } %>
+            </div>
+
+            <div class="bottom">
+              <h3>₹<%= listing.monthlyRent %>/mo</h3>
+
+              <!-- ✅ ONLY VIEW BUTTON -->
+              <a href="/listing/<%= listing._id %>" class="view-btn">
+                View Details →
+              </a>
+            </div>
+          </div>
+
+        </article>
+
+      <% }) %>
+
+    </div>
+
+  </section>
+
+<%- include("../includes/footer") %>
+  <!-- FILTER SCRIPT -->
+  <script>
+    function filterListings(type, e) {
+      const cards = document.querySelectorAll(".card");
+      const buttons = document.querySelectorAll(".filter-btn");
+
+      buttons.forEach(btn => btn.classList.remove("active"));
+      e.target.classList.add("active");
+
+      cards.forEach(card => {
+        const t = card.dataset.type;
+
+        if (type === "all") card.style.display = "block";
+        else if (type === "boys" && t.includes("boys")) card.style.display = "block";
+        else if (type === "girls" && t.includes("girls")) card.style.display = "block";
+        else card.style.display = "none";
+      });
+    }
+  </script>
+
+</body>
+</html>

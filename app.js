@@ -157,5 +157,12 @@ app.get("/testfacility", async (req, res) => {
 
 
 const listingRoutes = require("./routes/admin/listing.routes");
-
 app.use("/admin/listing", listingRoutes);
+
+
+const user = require("./routes/user/listing.routes");
+app.use("/listing", user);
+
+const login = require("./routes/admin/login.routes");
+app.use("/admin" , login)
+

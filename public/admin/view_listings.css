@@ -1,264 +1,465 @@
-/* RESET */
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=DM+Sans:wght@400;500&display=swap');
+
+/* ── RESET ───────────────────────────────────────────── */
 * {
   margin: 0;
   padding: 0;
+  
   box-sizing: border-box;
 }
 
-/* BODY */
-body {
-  font-family: 'Inter', sans-serif;
-  background: #060c19; 
-  color: #e5e7eb;
+/* ── CSS VARIABLES ───────────────────────────────────── */
+:root {
+  --bg-base:        #060c19;
+  --bg-card:        #0a1120;
+  --bg-raised:      #0f1a2e;
+  --bg-hover:       #111f38;
+  --border:         rgba(255,255,255,0.06);
+  --border-hover:   rgba(59,130,246,0.45);
+  --accent:         #3b82f6;
+  --accent-glow:    rgba(59,130,246,0.18);
+  --accent-soft:    rgba(59,130,246,0.12);
+  --green:          #22c55e;
+  --green-soft:     rgba(34,197,94,0.12);
+  --text-primary:   #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted:     #4b5563;
+  --font-display:   'Sora', sans-serif;
+  --font-body:      'DM Sans', sans-serif;
+  --radius-sm:      8px;
+  --radius-md:      12px;
+  --radius-lg:      18px;
+  --radius-xl:      22px;
 }
 
-/* LAYOUT */
+/* ── BODY ────────────────────────────────────────────── */
+body {
+  
+  font-family: var(--font-body);
+  background: var(--bg-base);
+  color: var(--text-primary);
+  min-height: 100vh;
+  /* Subtle dot-grid texture */
+  background-image: radial-gradient(circle, rgba(255,255,255,0.018) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* ── LAYOUT ──────────────────────────────────────────── */
 .container {
   display: flex;
-  gap: 40px;
-  padding: 40px 80px;
+  gap: 32px;
+  padding: 36px 72px;
   max-width: 1400px;
   margin: auto;
+  align-items: flex-start;
 }
 
-.left {
-  flex: 2.5;
-}
+.left  { flex: 2.6; min-width: 0; }
+.right { flex: 1;   min-width: 280px; }
 
-.right {
-  flex: 1;
-}
-
-/* IMAGE (REDUCED HEIGHT) */
+/* ── IMAGE BOX ───────────────────────────────────────── */
 .image-box {
-  width: auto;
-  height: auto; /* 🔥 smaller */
-  border-radius: 18px;
+  border-radius: var(--radius-xl);
   overflow: hidden;
-  margin-bottom: 25px;
+  margin-bottom: 28px;
+  position: relative;
+  /* Subtle bottom shadow so it lifts off the page */
+  box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+}
+
+.image-box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-xl);
+  border: 1px solid rgba(255,255,255,0.07);
+  pointer-events: none;
 }
 
 .image-box img {
   width: 100%;
-  height: 100%;
+  height: auto;
+  display: block;
   object-fit: cover;
-  transition: 0.4s ease;
+  transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
 .image-box:hover img {
-  transform: scale(1.05);
+  transform: scale(1.04);
 }
 
-/* TITLE SECTION */
-.title-section h1 {
-  font-size: 28px;
-  margin: 10px 0;
-  font-weight: 600;
+/* ── TITLE SECTION ───────────────────────────────────── */
+.title-section {
+  margin-bottom: 22px;
+}
+
+.badge,
+.status {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  font-family: var(--font-body);
+  letter-spacing: 0.02em;
 }
 
 .badge {
-  background: rgba(59, 130, 246, 0.2);
+  background: var(--accent-soft);
   color: #60a5fa;
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-size: 12px;
+  border: 1px solid rgba(59,130,246,0.22);
 }
 
 .status {
-  background: rgba(34, 197, 94, 0.2);
-  color: #22c55e;
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-size: 12px;
-  margin-left: 10px;
+  background: var(--green-soft);
+  color: #4ade80;
+  border: 1px solid rgba(34,197,94,0.22);
+  margin-left: 8px;
+}
+
+.title-section h1 {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 12px 0 8px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
 .location {
-  color: #9ca3af;
-  font-size: 14px;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
-/* INFO GRID */
+/* ── INFO GRID ───────────────────────────────────────── */
 .info-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin: 25px 0;
+  gap: 10px;
+  margin: 24px 0;
 }
 
 .info-card {
-  background: #0f172a;
-  padding: 14px;
-  border-radius: 12px;
-  border: 1px solid #1f2937;
-  transition: 0.3s;
+  background: var(--bg-raised);
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  transition: border-color 0.2s, transform 0.2s, ;
+  cursor: default;
 }
 
 .info-card:hover {
-  border-color: #3b82f6;
+  border-color: var(--border-hover);
+  background: var(--bg-hover);
   transform: translateY(-3px);
 }
 
 .info-card p {
-  color: #6b7280;
-  font-size: 12px;
+  color: var(--text-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 500;
+  margin-bottom: 6px;
 }
 
 .info-card h3 {
-  font-size: 15px;
-  margin-top: 5px;
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
-/* SECTION HEADINGS */
+/* ── SECTION HEADINGS ────────────────────────────────── */
 h2 {
-  margin: 25px 0 15px;
-  font-size: 18px;
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 30px 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-/* FACILITIES */
+h2::before {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 17px;
+  background: var(--accent);
+  border-radius: 999px;
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+/* ── FACILITIES ──────────────────────────────────────── */
 .facilities-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 15px;
+  gap: 10px;
 }
 
 .facility {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #0f172a;
-  padding: 12px;
-  border-radius: 12px;
-  border: 1px solid #1f2937;
-  transition: 0.3s;
+  background: var(--bg-raised);
+  padding: 13px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: border-color 0.2s, color 0.2s, transform 0.2s;
+  cursor: default;
 }
 
 .facility:hover {
-  border-color: #3b82f6;
-  transform: scale(1.03);
-}
-.icon {
-  font-size: 20px; /* 🔥 control emoji size */
-}
-.facility i {
-  color: #3b82f6;
-  font-size: 16px;
-}
-
-/* DESCRIPTION */
-.desc {
-  color: #9ca3af;
-  line-height: 1.7;
-  font-size: 14px;
-}
-
-/* NEARBY */
-.nearby {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.chip {
-  background: #0f172a;
-  border: 1px solid #1f2937;
-  padding: 8px 14px;
-  border-radius: 20px;
-  font-size: 13px;
-  transition: 0.3s;
-}
-
-.chip:hover {
-  border-color: #3b82f6;
-}
-
-/* RIGHT SIDEBAR */
-.card {
-  background: #060b17;
-  padding: 25px;
-  border-radius: 16px;
-  border: 1px solid #1f2937;
-  position: sticky;
-  top: 20px;
-}
-
-/* PRICE */
-.card h2 {
-  font-size: 28px;
-  margin-bottom: 5px;
-  color: #ffffff;
-  
-}
-
-.card p {
-  color: #9ca3af;
-  font-size: 14px;
-  margin-bottom: 15px;
-}
-
-.card h3{
-   color: #9ca3af;
-   
-}
-
-/* BUTTONS */
-.btn {
-  display: block;
-  text-align: center;
-  padding: 12px;
-  border-radius: 10px;
-  margin-top: 12px;
-  text-decoration: none;
-  font-size: 14px;
-  transition: 0.3s;
-}
-
-/* CALL */
-.call {
-  background: #111827;
-  color: #e5e7eb;
-  border: 1px solid #1f2937;
-}
-
-.call:hover {
-  border-color: #3b82f6;
-}
-
-/* WHATSAPP */
-.whatsapp {
-  background: #22c55e;
-  color: #000;
-  font-weight: 500;
-}
-
-.whatsapp:hover {
+  border-color: var(--border-hover);
+  background: var(--bg-hover);
+  color: var(--text-primary);
   transform: scale(1.02);
 }
 
-/* VISIT */
-.visit {
-  background: #3b82f6;
-  color: white;
+.icon {
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+/* ── DESCRIPTION ─────────────────────────────────────── */
+.desc {
+  color: var(--text-secondary);
+  line-height: 1.8;
+  font-size: 14px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+}
+
+/* ── NEARBY CHIPS ────────────────────────────────────── */
+.nearby {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  transition: border-color 0.2s, color 0.2s, ;
+  cursor: default;
+}
+
+.chip:hover {
+  border-color: var(--border-hover);
+  color: #93c5fd;
+  background: var(--accent-soft);
+}
+
+/* ── RIGHT SIDEBAR CARD ──────────────────────────────── */
+
+.right {
+  flex: 1;
+  min-width: 280px;
+  align-self: flex-start;  /* ← this is the key fix */
+  position: sticky;
+  
+  top: 60px;
+}
+
+.card {
+  background: var(--bg-card);
+  padding: 26px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  
+  top: 24px;
+  /* Glowing top edge */
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.04) inset,
+    0 1px 0 0 rgba(255,255,255,0.08) inset,
+    0 20px 50px rgba(0,0,0,0.4);
+}
+
+/* Subtle top gradient line on card */
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 20px; right: 20px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(59,130,246,0.5), transparent);
+  border-radius: 999px;
+}
+
+.card h3 {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.614);
+  margin-bottom: 6px;
+}
+
+.card h2 {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.03em;
+  margin: 0 0 4px;
+  line-height: 1;
+}
+
+/* Override the ::before pseudo for card h2 */
+.card h2::before {
+  display: none;
+}
+
+.card > p {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-bottom: 22px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── DIVIDER in card ─────────────────────────────────── */
+.card-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 16px 0;
+}
+
+/* ── BUTTONS ─────────────────────────────────────────── */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  padding: 13px 16px;
+  border-radius: var(--radius-md);
+  margin-top: 10px;
+  text-decoration: none;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  cursor: pointer;
   border: none;
+}
+
+/* Call button */
+.call {
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+
+.call:hover {
+  border-color: var(--border-hover);
+  background: var(--bg-hover);
+  box-shadow: 0 0 16px var(--accent-glow);
+  color: #93c5fd;
+}
+
+/* WhatsApp button */
+.whatsapp {
+  background: #16a34a;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 4px 18px rgba(22,163,74,0.3);
+}
+
+.whatsapp:hover {
+  background: #15803d;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(22,163,74,0.4);
+}
+
+/* Schedule visit button */
+.visit {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 4px 18px rgba(59,130,246,0.3);
 }
 
 .visit:hover {
   background: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(59,130,246,0.4);
 }
 
-/* RESPONSIVE */
-@media (max-width: 1000px) {
+/* ── BACK LINK ───────────────────────────────────────── */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 13.5px;
+  margin-bottom: 24px;
+  transition: color 0.2s;
+}
+
+.back-link:hover {
+  color: var(--text-primary);
+}
+
+/* ── RESPONSIVE ──────────────────────────────────────── */
+@media (max-width: 1100px) {
   .container {
     flex-direction: column;
-    padding: 20px;
+    padding: 24px 28px;
   }
-
+  .right {
+    width: 100%;
+  }
+  .card {
+    position: static;
+  }
   .info-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 
   .facilities-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 16px;
+  }
+  .title-section h1 {
+    font-size: 22px;
+  }
+  .info-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .facilities-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .card h2 {
+    font-size: 28px;
+  }
+}
+@media (max-width: 768px) {
+  .right {
+    position: static; /* sidebar stacks below on mobile anyway */
   }
 }
