@@ -1,15 +1,30 @@
 const multer = require("multer");
-const { CloudinaryStorage } = require("multer-storage-cloudinary");
-const cloudinary = require("../cloudinary");
+const path = require("path");
 
-const storage = new CloudinaryStorage({
-  cloudinary,
-  params: {
-    folder: "pg-listings",
-    allowed_formats: ["jpg", "png", "jpeg", "webp"]
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, "uploads/"); // temp folder
+  },
+  filename: (req, file, cb) => {
+    const uniqueName = Date.now() + "-" + file.originalname;
+    cb(null, uniqueName);
   }
 });
 
-const upload = multer({ storage });
+// ✅ optional: file filter (recommended)
+const fileFilter = (req, file, cb) => {
+  const allowed = ["image/jpeg", "image/png", "image/webp"];
+
+  if (allowed.includes(file.mimetype)) {
+    cb(null, true);
+  } else {
+    cb(new Error("Only images allowed"), false);
+  }
+};
+
+const upload = multer({
+  storage,
+  fileFilter
+});
 
 module.exports = upload;

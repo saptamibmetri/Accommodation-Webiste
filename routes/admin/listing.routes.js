@@ -9,7 +9,9 @@ const Facilities = require("../../models/admin/facility");
 const isAdmin = require("../../middleware/adminlogin");
 const upload = require("../../config/multer");
 
-// 🔐 Protect all routes
+// ✅ ONLY THIS EXTRA
+const cloudinary = require("../../config/cloudinary");
+
 router.use(isAdmin);
 
 
@@ -61,18 +63,14 @@ router.post("/", upload.array("images", 7), async (req, res) => {
       availableFrom,
       facilities,
       nearbyPlaces,
-      customFacilities   // ✅ IMPORTANT
+      customFacilities
     } = req.body;
 
-    // ===============================
-    // ✅ 1. NORMALIZE EXISTING FACILITIES
-    // ===============================
+
     if (!facilities) facilities = [];
     if (!Array.isArray(facilities)) facilities = [facilities];
 
-    // ===============================
-    // ✅ 2. HANDLE CUSTOM FACILITIES
-    // ===============================
+
     let customFacilityIds = [];
 
     if (customFacilities) {
@@ -81,7 +79,7 @@ router.post("/", upload.array("images", 7), async (req, res) => {
       for (let f of customArray) {
         if (!f.name) continue;
 
-        // check if already exists
+        
         let existing = await Facilities.findOne({
           name: f.name.toLowerCase()
         });
@@ -99,30 +97,27 @@ router.post("/", upload.array("images", 7), async (req, res) => {
       }
     }
 
-    // ===============================
-    // ✅ 3. MERGE BOTH
-    // ===============================
+
     const allFacilities = [...facilities, ...customFacilityIds];
 
-    // ===============================
-    // ✅ 4. NORMALIZE NEARBY PLACES
-    // ===============================
+
     let nearbyArray = [];
     if (nearbyPlaces) {
       nearbyArray = Object.values(nearbyPlaces);
     }
 
-    // ===============================
-    // ✅ 5. HANDLE IMAGES (CLOUDINARY)
-    // ===============================
-    const imageData = (req.files || []).map(file => ({
-      url: file.path,
-      public_id: file.filename
-    }));
+    // ✅ SIMPLE CLOUDINARY UPLOAD
+    const imageData = [];
 
-    // ===============================
-    // ✅ 6. CREATE LISTING
-    // ===============================
+    for (let file of req.files || []) {
+      const result = await cloudinary.uploader.upload(file.path);
+
+      imageData.push({
+        url: result.secure_url,
+        public_id: result.public_id
+      });
+    }
+
     const newListing = new Listing({
       title,
       description,
@@ -134,7 +129,7 @@ router.post("/", upload.array("images", 7), async (req, res) => {
       contactNumber,
       status,
       availableFrom,
-      facilities: allFacilities,   // ✅ FIXED
+      facilities: allFacilities,
       nearbyPlaces: nearbyArray,
       images: imageData
     });
@@ -144,10 +139,11 @@ router.post("/", upload.array("images", 7), async (req, res) => {
     res.redirect("/admin/listing");
 
   } catch (err) {
-    console.error("ERROR:", err);
+    console.error(err);
     res.status(500).send("Error creating listing");
   }
 });
+
 
 // ===============================
 // ✅ VIEW SINGLE LISTING
@@ -228,18 +224,14 @@ router.put("/:id", upload.array("images", 5), async (req, res) => {
       availableFrom,
       facilities,
       nearbyPlaces,
-      customFacilities   // ✅ ADD THIS
+      customFacilities
     } = req.body;
 
-    // ===============================
-    // ✅ 1. NORMALIZE EXISTING FACILITIES
-    // ===============================
+
     if (!facilities) facilities = [];
     if (!Array.isArray(facilities)) facilities = [facilities];
 
-    // ===============================
-    // ✅ 2. HANDLE CUSTOM FACILITIES
-    // ===============================
+
     let customFacilityIds = [];
 
     if (customFacilities) {
@@ -265,22 +257,16 @@ router.put("/:id", upload.array("images", 5), async (req, res) => {
       }
     }
 
-    // ===============================
-    // ✅ 3. MERGE BOTH
-    // ===============================
+
     const allFacilities = [...facilities, ...customFacilityIds];
 
-    // ===============================
-    // ✅ 4. NORMALIZE NEARBY
-    // ===============================
+
     let nearbyArray = [];
     if (nearbyPlaces) {
       nearbyArray = Object.values(nearbyPlaces);
     }
 
-    // ===============================
-    // ✅ 5. BUILD UPDATE DATA
-    // ===============================
+
     let updateData = {
       title,
       description,
@@ -296,35 +282,33 @@ router.put("/:id", upload.array("images", 5), async (req, res) => {
       nearbyPlaces: nearbyArray
     };
 
-    // ===============================
-    // ✅ 6. HANDLE IMAGE UPDATE
-    // ===============================
+    // ✅ APPEND NEW IMAGES
     if (req.files && req.files.length > 0) {
-      const imageData = req.files.map(file => ({
-        url: file.path,
-        public_id: file.filename
-      }));
+      const newImages = [];
 
-      updateData.images = imageData;  // ✅ IMPORTANT
+      for (let file of req.files) {
+        const result = await cloudinary.uploader.upload(file.path);
+
+        newImages.push({
+          url: result.secure_url,
+          public_id: result.public_id
+        });
+      }
+
+      updateData.$push = { images: { $each: newImages } };
     }
 
-    // ===============================
-    // ✅ 7. UPDATE DB
-    // ===============================
     const updatedListing = await Listing.findByIdAndUpdate(
       id,
       updateData,
       { new: true, runValidators: true }
     );
 
-    if (!updatedListing) {
-      return res.status(404).send("Listing not found");
-    }
 
     res.redirect(`/admin/listing/${id}`);
 
   } catch (err) {
-    console.error("UPDATE ERROR:", err);
+    console.error(err);
     res.status(500).send("Error updating listing");
   }
 });
@@ -337,15 +321,7 @@ router.delete("/:id", async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).send("Invalid ID");
-    }
-
-    const deletedListing = await Listing.findByIdAndDelete(id);
-
-    if (!deletedListing) {
-      return res.status(404).send("Listing not found");
-    }
+    await Listing.findByIdAndDelete(id);
 
     res.redirect("/admin/listing");
 
