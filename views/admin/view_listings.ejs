@@ -1,103 +1,157 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="/admin/view_listings.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
 </head>
 <body>
-    <div class="container">
+  <!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Listing Details</title>
+
+  <link rel="stylesheet" href="/admin/view_listings.css">
+</head>
+<body>
+
+<%- include("../includes/navbar") %>
+
+<div class="container">
 
   <!-- LEFT -->
+
   <div class="left">
 
-    <!-- IMAGE -->
-    <div class="image-box">
-      <img src="/images/room.webp" alt="room">
+
+<!-- IMAGE SLIDER -->
+<div class="image-box">
+
+  <button class="nav prev" onclick="prevSlide()">❮</button>
+
+  <div class="slider">
+    <% (listings.images || []).forEach((img, i) => { %>
+      <img src="<%= img.url %>" class="slide <%= i === 0 ? 'active' : '' %>">
+    <% }) %>
+  </div>
+
+  <button class="nav next" onclick="nextSlide()">❯</button>
+
+</div>
+
+<!-- TITLE -->
+<div class="title-section">
+  <span class="badge"><%= listings.propertyType %></span>
+  <span class="status"><%= listings.status %></span>
+
+  <h1><%= listings.title %></h1>
+
+  <p class="location">
+    📍 <%= listings.location.address %>, <%= listings.location.area %>, <%= listings.location.city %>
+  </p>
+</div>
+
+<!-- INFO -->
+<div class="info-grid">
+  <div class="info-card">
+    <p>Occupancy</p>
+    <h3><%= listings.roomCapacity %> / Room</h3>
+  </div>
+
+  <div class="info-card">
+    <p>Area</p>
+    <h3><%= listings.location.area %></h3>
+  </div>
+
+  <div class="info-card">
+    <p>City</p>
+    <h3><%= listings.location.city %></h3>
+  </div>
+</div>
+
+<!-- FACILITIES -->
+<h2>Facilities</h2>
+<div class="facilities-grid">
+  <% listings.facilities.forEach(f => { %>
+    <div class="facility">
+      <span class="icon"><%= f.icon %></span>
+      <span><%= f.name %></span>
     </div>
+  <% }) %>
+</div>
 
-    <!-- TITLE -->
-    <div class="title-section">
-      <span class="badge"><%= listings.propertyType %></span>
-      <span class="status"><%= listings.status.charAt(0).toUpperCase() + listings.status.slice(1) %></span>
+<!-- DESCRIPTION -->
+<h2>About</h2>
+<p class="desc"><%= listings.description %></p>
 
-      <h1><%= listings.title %></h1>
+<!-- NEARBY -->
+<h2>Nearby</h2>
+<div class="nearby">
+  <% listings.nearbyPlaces.forEach(p => { %>
+    <span class="chip">
+      <%= p.name %> (<%= p.distance %> km)
+    </span>
+  <% }) %>
+</div>
 
-      <p class="location">
-        📍 <%= listings.location.address %>, <%= listings.location.area %>, <%= listings.location.city %>
-      </p>
-    </div>
 
-    <!-- INFO CARDS -->
-    <div class="info-grid">
-      
-
-      <div class="info-card">
-        <p>Occupancy</p>
-        <h3><%= listings.roomCapacity %> / Per Room</h3>
-      </div>
-
-      <div class="info-card">
-        <p>Area</p>
-        <h3><%= listings.location.area %></h3>
-      </div>
-
-      <div class="info-card">
-        <p>City</p>
-        <h3><%= listings.location.city %></h3>
-      </div>
-    </div>
-
-    <!-- FACILITIES -->
-    <h2>Facilities</h2>
-
-    <div class="facilities-grid">
-      <% listings.facilities.forEach(f => { %>
-        <div class="facility">
-          <span class="icon"><%= f.icon %></span>
-          <span><%= f.name.charAt(0).toUpperCase() + f.name.slice(1)  %></span>
-        </div>
-      <% }) %>
-    </div>
-
-    <!-- DESCRIPTION -->
-    <h2>About This Property</h2>
-    <p class="desc"><%= listings.description %></p>
-
-    <!-- NEARBY -->
-    <h2>Nearby Places</h2>
-    <div class="nearby">
-      <% listings.nearbyPlaces.forEach(p => { %>
-        <span class="chip">
-          <%= p.name %> (<%= p.distance %> km)
-        </span>
-      <% }) %>
-    </div>
 
   </div>
 
-  <!-- RIGHT SIDEBAR -->
-  <div class="right">
+  <!-- RIGHT -->
 
+
+  <div class="right">
+    
     <div class="card">
-    <h3>Monthly Rent</h3>
-      <h2>₹<%= listings.monthlyRent %></h2>
+      <h3>Monthly Rent</h3>
+      <h2>₹<%= listings.monthlyRent %> / Month</h2>
       <p>Deposit: ₹<%= listings.deposit %></p>
 
-      <a href="tel:<%= listings.contactNumber %>" class="btn call">
-        📞 <%= listings.contactNumber %>
-      </a>
 
-      <a href="https://wa.me/<%= listings.contactNumber %>" class="btn whatsapp">
-        WhatsApp
-      </a>
+  <a href="tel:<%= listings.contactNumber %>" class="btn call">
+    📞  <%= listings.contactNumber%>
+  </a>
+  
 
-      
-    </div>
+  <a href="https://wa.me/<%= listings.contactNumber %>" class="btn whatsapp">
+    WhatsApp
+  </a>
+</div>
+
 
   </div>
 
 </div>
+
+<%- include("../includes/footer") %>
+
+<script>
+let currentSlide = 0;
+const slides = document.querySelectorAll(".slide");
+
+function showSlide(index) {
+  if (!slides.length) return;
+
+  slides.forEach(s => s.classList.remove("active"));
+  currentSlide = (index + slides.length) % slides.length;
+  slides[currentSlide].classList.add("active");
+}
+
+function nextSlide() {
+  showSlide(currentSlide + 1);
+}
+
+function prevSlide() {
+  showSlide(currentSlide - 1);
+}
+</script>
+
+</body>
+</html>
+
 </body>
 </html>

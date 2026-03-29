@@ -47,7 +47,10 @@
         <article class="card" data-type="<%= listing.propertyType.toLowerCase() %>">
 
           <div class="image">
-            <img src="/images/room.webp" alt="<%= listing.title %>">
+           <img 
+  src="<%= (listing.images && listing.images.length > 0) ? listing.images[0].url : '/images/room.webp' %>" 
+  alt="listing"
+/>
 
             <span class="category-badge">
               <%= listing.propertyType %>

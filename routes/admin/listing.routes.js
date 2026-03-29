@@ -1,42 +1,53 @@
 const express = require("express");
 const router = express.Router();
 
-const Listing = require("../../models/admin/listing");
-const Facilities = require("../../models/admin/facility");
 const mongoose = require("mongoose");
 
-const multer = require("multer");
+const Listing = require("../../models/admin/listing");
+const Facilities = require("../../models/admin/facility");
 
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, "uploads/");
-  },
-  filename: function (req, file, cb) {
-    cb(null, Date.now() + "-" + file.originalname);
-  },
-});
+const isAdmin = require("../../middleware/adminlogin");
+const upload = require("../../config/multer");
 
-const upload = multer({ storage });
+// 🔐 Protect all routes
+router.use(isAdmin);
 
+
+// ===============================
 // ✅ ALL LISTINGS
+// ===============================
 router.get("/", async (req, res) => {
-  const listings = await Listing.find({}).populate("facilities");
-  res.render("admin/all_listings.ejs", { listings });
-});
-
-
-// ✅ NEW FORM (IMPORTANT: BEFORE :id)
-router.get("/new", async (req, res) => {
-  const facilities = await Facilities.find({});
-  res.render("admin/new_listing.ejs", { facilities });
-});
-
-
-// ✅ CREATE
-router.post("/", upload.array("images"), async (req, res) => {
   try {
-     // 🔥 now you will see data
+    const listings = await Listing.find({}).populate("facilities");
+    res.render("admin/all_listings.ejs", { listings });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Error fetching listings");
+  }
+});
 
+
+
+// ===============================
+// ✅ NEW LISTING FORM
+// ===============================
+router.get("/new", async (req, res) => {
+  try {
+    const facilities = await Facilities.find({});
+    res.render("admin/new_listing.ejs", { facilities });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Error loading form");
+  }
+});
+
+
+
+// ===============================
+// ✅ CREATE LISTING
+// ===============================
+router.post("/", upload.array("images", 7), async (req, res) => {
+  try {
     let {
       title,
       description,
@@ -49,19 +60,69 @@ router.post("/", upload.array("images"), async (req, res) => {
       status,
       availableFrom,
       facilities,
-      nearbyPlaces
+      nearbyPlaces,
+      customFacilities   // ✅ IMPORTANT
     } = req.body;
 
-    // ✅ Fix facilities (string → array)
+    // ===============================
+    // ✅ 1. NORMALIZE EXISTING FACILITIES
+    // ===============================
     if (!facilities) facilities = [];
     if (!Array.isArray(facilities)) facilities = [facilities];
 
-    // ✅ Fix nearbyPlaces (object → array)
+    // ===============================
+    // ✅ 2. HANDLE CUSTOM FACILITIES
+    // ===============================
+    let customFacilityIds = [];
+
+    if (customFacilities) {
+      const customArray = Object.values(customFacilities);
+
+      for (let f of customArray) {
+        if (!f.name) continue;
+
+        // check if already exists
+        let existing = await Facilities.findOne({
+          name: f.name.toLowerCase()
+        });
+
+        if (existing) {
+          customFacilityIds.push(existing._id);
+        } else {
+          const newFacility = await Facilities.create({
+            name: f.name,
+            icon: f.icon
+          });
+
+          customFacilityIds.push(newFacility._id);
+        }
+      }
+    }
+
+    // ===============================
+    // ✅ 3. MERGE BOTH
+    // ===============================
+    const allFacilities = [...facilities, ...customFacilityIds];
+
+    // ===============================
+    // ✅ 4. NORMALIZE NEARBY PLACES
+    // ===============================
     let nearbyArray = [];
     if (nearbyPlaces) {
       nearbyArray = Object.values(nearbyPlaces);
     }
 
+    // ===============================
+    // ✅ 5. HANDLE IMAGES (CLOUDINARY)
+    // ===============================
+    const imageData = (req.files || []).map(file => ({
+      url: file.path,
+      public_id: file.filename
+    }));
+
+    // ===============================
+    // ✅ 6. CREATE LISTING
+    // ===============================
     const newListing = new Listing({
       title,
       description,
@@ -73,9 +134,9 @@ router.post("/", upload.array("images"), async (req, res) => {
       contactNumber,
       status,
       availableFrom,
-      facilities,
+      facilities: allFacilities,   // ✅ FIXED
       nearbyPlaces: nearbyArray,
-      images: [] // will add later
+      images: imageData
     });
 
     await newListing.save();
@@ -83,50 +144,73 @@ router.post("/", upload.array("images"), async (req, res) => {
     res.redirect("/admin/listing");
 
   } catch (err) {
-    console.error(err);
+    console.error("ERROR:", err);
     res.status(500).send("Error creating listing");
   }
 });
 
-// ✅ SINGLE VIEW (LAST)
+// ===============================
+// ✅ VIEW SINGLE LISTING
+// ===============================
 router.get("/:id", async (req, res) => {
-  const { id } = req.params;
-
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    return res.status(400).send("Invalid ID");
-  }
-
-  const listings = await Listing.findById(id).populate("facilities");
-
-  if (!listings) {
-    return res.status(404).send("Not found");
-  }
-
-  res.render("admin/view_listings.ejs", { listings });
-});
-
-router.get("/:id/edit", async (req, res) => {
-  const { id } = req.params;
-
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    return res.status(400).send("Invalid ID");
-  }
-
-  const listing = await Listing.findById(id).populate("facilities");
-  const facilities = await Facilities.find({});
-
-  if (!listing) {
-    return res.status(404).send("Not found");
-  }
-
-  res.render("admin/edit_listing.ejs", { listing, facilities });
-});
-
-router.put("/:id", upload.array("images"), async (req, res) => {
   try {
     const { id } = req.params;
 
-    // ✅ validate id
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).send("Invalid ID");
+    }
+
+    const listings = await Listing.findById(id).populate("facilities");
+
+    if (!listings) {
+      return res.status(404).send("Listing not found");
+    }
+
+    res.render("admin/view_listings.ejs", { listings });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Error fetching listing");
+  }
+});
+
+
+
+// ===============================
+// ✅ EDIT FORM
+// ===============================
+router.get("/:id/edit", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).send("Invalid ID");
+    }
+
+    const listing = await Listing.findById(id).populate("facilities");
+    const facilities = await Facilities.find({});
+
+    if (!listing) {
+      return res.status(404).send("Listing not found");
+    }
+
+    res.render("admin/edit_listing.ejs", { listing, facilities });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Error loading edit page");
+  }
+});
+
+
+
+// ===============================
+// ✅ UPDATE LISTING
+// ===============================
+router.put("/:id", upload.array("images", 5), async (req, res) => {
+  try {
+    const { id } = req.params;
+
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).send("Invalid ID");
     }
@@ -143,46 +227,93 @@ router.put("/:id", upload.array("images"), async (req, res) => {
       status,
       availableFrom,
       facilities,
-      nearbyPlaces
+      nearbyPlaces,
+      customFacilities   // ✅ ADD THIS
     } = req.body;
 
-    // ✅ normalize facilities
+    // ===============================
+    // ✅ 1. NORMALIZE EXISTING FACILITIES
+    // ===============================
     if (!facilities) facilities = [];
     if (!Array.isArray(facilities)) facilities = [facilities];
 
-    // ✅ normalize nearbyPlaces
+    // ===============================
+    // ✅ 2. HANDLE CUSTOM FACILITIES
+    // ===============================
+    let customFacilityIds = [];
+
+    if (customFacilities) {
+      const customArray = Object.values(customFacilities);
+
+      for (let f of customArray) {
+        if (!f.name) continue;
+
+        let existing = await Facilities.findOne({
+          name: f.name.toLowerCase()
+        });
+
+        if (existing) {
+          customFacilityIds.push(existing._id);
+        } else {
+          const newFacility = await Facilities.create({
+            name: f.name,
+            icon: f.icon
+          });
+
+          customFacilityIds.push(newFacility._id);
+        }
+      }
+    }
+
+    // ===============================
+    // ✅ 3. MERGE BOTH
+    // ===============================
+    const allFacilities = [...facilities, ...customFacilityIds];
+
+    // ===============================
+    // ✅ 4. NORMALIZE NEARBY
+    // ===============================
     let nearbyArray = [];
     if (nearbyPlaces) {
       nearbyArray = Object.values(nearbyPlaces);
     }
 
-    // ✅ handle images (only update if new uploaded)
-    let imageUpdate = {};
+    // ===============================
+    // ✅ 5. BUILD UPDATE DATA
+    // ===============================
+    let updateData = {
+      title,
+      description,
+      propertyType,
+      roomCapacity,
+      monthlyRent,
+      deposit,
+      location,
+      contactNumber,
+      status,
+      availableFrom,
+      facilities: allFacilities,
+      nearbyPlaces: nearbyArray
+    };
+
+    // ===============================
+    // ✅ 6. HANDLE IMAGE UPDATE
+    // ===============================
     if (req.files && req.files.length > 0) {
-      imageUpdate.images = req.files.map(file => ({
+      const imageData = req.files.map(file => ({
         url: file.path,
         public_id: file.filename
       }));
+
+      updateData.images = imageData;  // ✅ IMPORTANT
     }
 
-    // ✅ update
+    // ===============================
+    // ✅ 7. UPDATE DB
+    // ===============================
     const updatedListing = await Listing.findByIdAndUpdate(
       id,
-      {
-        title,
-        description,
-        propertyType,
-        roomCapacity,
-        monthlyRent,
-        deposit,
-        location,
-        contactNumber,
-        status,
-        availableFrom,
-        facilities,
-        nearbyPlaces: nearbyArray,
-        ...imageUpdate
-      },
+      updateData,
       { new: true, runValidators: true }
     );
 
@@ -193,17 +324,19 @@ router.put("/:id", upload.array("images"), async (req, res) => {
     res.redirect(`/admin/listing/${id}`);
 
   } catch (err) {
-    console.error(err);
+    console.error("UPDATE ERROR:", err);
     res.status(500).send("Error updating listing");
   }
 });
 
+
+// ===============================
 // ✅ DELETE LISTING
+// ===============================
 router.delete("/:id", async (req, res) => {
   try {
     const { id } = req.params;
 
-    // ✅ validate id
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).send("Invalid ID");
     }
