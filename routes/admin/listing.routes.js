@@ -10,7 +10,7 @@ const isAdmin = require("../../middleware/adminlogin");
 const upload = require("../../config/multer");
 
 // ✅ ONLY THIS EXTRA
-const cloudinary = require("../../config/cloudinary");
+const cloudinary = require("../../cloudinary");
 
 router.use(isAdmin);
 
@@ -79,7 +79,7 @@ router.post("/", upload.array("images", 7), async (req, res) => {
       for (let f of customArray) {
         if (!f.name) continue;
 
-        
+
         let existing = await Facilities.findOne({
           name: f.name.toLowerCase()
         });
