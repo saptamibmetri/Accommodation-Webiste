@@ -1,14 +1,18 @@
 {
-  "name": "pg",
+  "engines": {
+  "node": "25.2.1"
+ },"name": "pg",
   "version": "1.0.0",
   "description": "Mkaing webiste for PG and Flat",
   "license": "ISC",
   "author": "swapnil Metri",
   "type": "commonjs",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
+  "main": "app.js",
+ "scripts": {
+  "start": "node app.js",
+  "dev": "nodemon app.js",
+  "test": "echo \"Error: no test specified\" && exit 1"
+ },
   "dependencies": {
     "bcrypt": "^6.0.0",
     "cloudinary": "^1.41.3",
