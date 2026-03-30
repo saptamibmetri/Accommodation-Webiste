@@ -44,8 +44,8 @@
 
 <!-- TITLE -->
 <div class="title-section">
-  <span class="badge"><%= listings.propertyType %></span>
-  <span class="status"><%= listings.status %></span>
+  <span class="badge"><%= listings.propertyType.toUpperCase() %></span>
+  <span class="status"><%= listings.status.toUpperCase() %></span>
 
   <h1><%= listings.title %></h1>
 
@@ -78,7 +78,7 @@
   <% listings.facilities.forEach(f => { %>
     <div class="facility">
       <span class="icon"><%= f.icon %></span>
-      <span><%= f.name %></span>
+      <span><%= f.name.toUpperCase() %></span>
     </div>
   <% }) %>
 </div>

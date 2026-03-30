@@ -76,7 +76,7 @@
               <% if (listing.facilities?.length) { %>
                 <% listing.facilities.slice(0, 3).forEach(f => { %>
 
-                  <span> <%= f.icon %>  <%= f.name.charAt(0).toUpperCase() + f.name.slice(1)  %></span>
+                  <span> <%= f.icon %>  <%= f.name.toUpperCase()  %></span>
                 <% }) %>
               <% } %>
             </div>

@@ -12,6 +12,20 @@ const upload = require("../../config/multer");
 // ✅ ONLY THIS EXTRA
 const cloudinary = require("../../cloudinary");
 
+
+// ✅ ADD HERE
+const streamUpload = (fileBuffer) => {
+  return new Promise((resolve, reject) => {
+    cloudinary.uploader.upload_stream(
+      { folder: "listings" },
+      (error, result) => {
+        if (error) return reject(error);
+        resolve(result);
+      }
+    ).end(fileBuffer);
+  });
+};
+
 router.use(isAdmin);
 
 
@@ -110,7 +124,7 @@ router.post("/", upload.array("images", 7), async (req, res) => {
     const imageData = [];
 
     for (let file of req.files || []) {
-      const result = await cloudinary.uploader.upload(file.path);
+      const result = await streamUpload(file.buffer);
 
       imageData.push({
         url: result.secure_url,
@@ -287,7 +301,7 @@ router.put("/:id", upload.array("images", 5), async (req, res) => {
       const newImages = [];
 
       for (let file of req.files) {
-        const result = await cloudinary.uploader.upload(file.path);
+        const result = await streamUpload(file.buffer);
 
         newImages.push({
           url: result.secure_url,
