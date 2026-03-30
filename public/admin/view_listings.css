@@ -508,6 +508,28 @@ h2::before {
   }
 }
 
+/* ── RESPONSIVE IMAGE ADJUSTMENT FOR PHONES ─────────── */
+/* ── RESPONSIVE IMAGE FIX FOR PHONES ─────────────── */
+@media (max-width: 600px) {
+  .image-box {
+    height: 350px;           /* Let the box adapt to image height */
+    max-height: none;       /* Remove the previous fixed height */
+  }
+
+  .image-box img {
+    width: 100%;
+    height: 400px;           /* Natural height */
+    object-fit: contain;    /* Fit fully without cropping or zooming */
+    transform: none !important; /* Disable any hover zoom */
+    
+  }
+
+  /* Disable hover zoom effect for small screens */
+  .image-box:hover img {
+    transform: none !important;
+  }
+}
+
 @media (max-width: 600px) {
   .container {
     padding: 16px;
