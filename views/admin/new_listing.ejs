@@ -136,7 +136,14 @@ function addNearby() {
   div.innerHTML = `
     <input name="nearbyPlaces[${nearbyIndex}][name]" placeholder="Place name" required />
     <input name="nearbyPlaces[${nearbyIndex}][type]" placeholder="Type (mall, gym)" required />
-    <input name="nearbyPlaces[${nearbyIndex}][distance]" type="number" placeholder="KM" required />
+    <input 
+    name="nearbyPlaces[${nearbyIndex}][distance]" 
+    type="number" 
+    step="0.01" 
+    min="0"
+    placeholder="KM (e.g. 0.4)" 
+    required 
+  />
   `;
 
   container.appendChild(div);
