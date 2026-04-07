@@ -7,7 +7,6 @@ const port = process.env.PORT || 8080 ;
 
 // DB CONNECTION
 const connectDB = require("./config/db");
-
 connectDB();
 
 // MODELS

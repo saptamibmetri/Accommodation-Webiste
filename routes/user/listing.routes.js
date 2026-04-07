@@ -15,7 +15,6 @@ router.get("/", async (req, res) => {
 
 
 
-
 // ✅ SINGLE VIEW (LAST)
 router.get("/:id", async (req, res) => {
   const { id } = req.params;

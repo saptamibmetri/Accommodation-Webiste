@@ -62,7 +62,7 @@ router.get("/new", async (req, res) => {
 // ===============================
 // ✅ CREATE LISTING
 // ===============================
-router.post("/", upload.array("images", 7), async (req, res) => {
+router.post("/", upload.array("images", 15), async (req, res) => {
   try {
     let {
       title,
