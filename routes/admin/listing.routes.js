@@ -5,15 +5,16 @@ const mongoose = require("mongoose");
 
 const Listing = require("../../models/admin/listing");
 const Facilities = require("../../models/admin/facility");
+const Policies = require("../../models/admin/policies");
 
 const isAdmin = require("../../middleware/adminlogin");
 const upload = require("../../config/multer");
 
-// ✅ ONLY THIS EXTRA
 const cloudinary = require("../../cloudinary");
 
-
-// ✅ ADD HERE
+// ===============================
+// CLOUDINARY STREAM
+// ===============================
 const streamUpload = (fileBuffer) => {
   return new Promise((resolve, reject) => {
     cloudinary.uploader.upload_stream(
@@ -28,13 +29,15 @@ const streamUpload = (fileBuffer) => {
 
 router.use(isAdmin);
 
-
 // ===============================
 // ✅ ALL LISTINGS
 // ===============================
 router.get("/", async (req, res) => {
   try {
-    const listings = await Listing.find({}).populate("facilities");
+    const listings = await Listing.find({})
+      .populate("facilities")
+      .populate("policies");
+
     res.render("admin/all_listings.ejs", { listings });
   } catch (err) {
     console.error(err);
@@ -42,22 +45,20 @@ router.get("/", async (req, res) => {
   }
 });
 
-
-
 // ===============================
 // ✅ NEW LISTING FORM
 // ===============================
 router.get("/new", async (req, res) => {
   try {
     const facilities = await Facilities.find({});
-    res.render("admin/new_listing.ejs", { facilities });
+    const policies = await Policies.find({});
+
+    res.render("admin/new_listing.ejs", { facilities, policies });
   } catch (err) {
     console.error(err);
     res.status(500).send("Error loading form");
   }
 });
-
-
 
 // ===============================
 // ✅ CREATE LISTING
@@ -76,14 +77,15 @@ router.post("/", upload.array("images", 15), async (req, res) => {
       status,
       availableFrom,
       facilities,
+      policies,
       nearbyPlaces,
-      customFacilities
+      customFacilities,
+      customPolicies
     } = req.body;
 
-
+    // ================= FACILITIES =================
     if (!facilities) facilities = [];
     if (!Array.isArray(facilities)) facilities = [facilities];
-
 
     let customFacilityIds = [];
 
@@ -92,7 +94,6 @@ router.post("/", upload.array("images", 15), async (req, res) => {
 
       for (let f of customArray) {
         if (!f.name) continue;
-
 
         let existing = await Facilities.findOne({
           name: f.name.toLowerCase()
@@ -111,16 +112,47 @@ router.post("/", upload.array("images", 15), async (req, res) => {
       }
     }
 
-
     const allFacilities = [...facilities, ...customFacilityIds];
 
+    // ================= POLICIES =================
+    if (!policies) policies = [];
+    if (!Array.isArray(policies)) policies = [policies];
 
+    let customPolicyIds = [];
+
+    if (customPolicies) {
+      const customArray = Object.values(customPolicies);
+
+      for (let p of customArray) {
+        if (!p.name) continue;
+
+        let existing = await Policies.findOne({
+          name: p.name.toLowerCase()
+        });
+
+        if (existing) {
+          customPolicyIds.push(existing._id);
+        } else {
+          const newPolicy = await Policies.create({
+            name: p.name,
+            type: p.type,
+            icon: p.icon
+          });
+
+          customPolicyIds.push(newPolicy._id);
+        }
+      }
+    }
+
+    const allPolicies = [...policies, ...customPolicyIds];
+
+    // ================= NEARBY =================
     let nearbyArray = [];
     if (nearbyPlaces) {
       nearbyArray = Object.values(nearbyPlaces);
     }
 
-    // ✅ SIMPLE CLOUDINARY UPLOAD
+    // ================= IMAGES =================
     const imageData = [];
 
     for (let file of req.files || []) {
@@ -144,6 +176,7 @@ router.post("/", upload.array("images", 15), async (req, res) => {
       status,
       availableFrom,
       facilities: allFacilities,
+      policies: allPolicies,
       nearbyPlaces: nearbyArray,
       images: imageData
     });
@@ -158,7 +191,6 @@ router.post("/", upload.array("images", 15), async (req, res) => {
   }
 });
 
-
 // ===============================
 // ✅ VIEW SINGLE LISTING
 // ===============================
@@ -170,7 +202,9 @@ router.get("/:id", async (req, res) => {
       return res.status(400).send("Invalid ID");
     }
 
-    const listings = await Listing.findById(id).populate("facilities");
+    const listings = await Listing.findById(id)
+      .populate("facilities")
+      .populate("policies");
 
     if (!listings) {
       return res.status(404).send("Listing not found");
@@ -184,8 +218,6 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-
-
 // ===============================
 // ✅ EDIT FORM
 // ===============================
@@ -193,18 +225,18 @@ router.get("/:id/edit", async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).send("Invalid ID");
-    }
+    const listing = await Listing.findById(id)
+      .populate("facilities")
+      .populate("policies"); // ✅ FIXED TYPO
 
-    const listing = await Listing.findById(id).populate("facilities");
     const facilities = await Facilities.find({});
+    const policies = await Policies.find({});
 
-    if (!listing) {
-      return res.status(404).send("Listing not found");
-    }
-
-    res.render("admin/edit_listing.ejs", { listing, facilities });
+    res.render("admin/edit_listing.ejs", {
+      listing,
+      facilities,
+      policies
+    });
 
   } catch (err) {
     console.error(err);
@@ -212,18 +244,12 @@ router.get("/:id/edit", async (req, res) => {
   }
 });
 
-
-
 // ===============================
 // ✅ UPDATE LISTING
 // ===============================
 router.put("/:id", upload.array("images", 5), async (req, res) => {
   try {
     const { id } = req.params;
-
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).send("Invalid ID");
-    }
 
     let {
       title,
@@ -237,14 +263,15 @@ router.put("/:id", upload.array("images", 5), async (req, res) => {
       status,
       availableFrom,
       facilities,
+      policies,
       nearbyPlaces,
-      customFacilities
+      customFacilities,
+      customPolicies
     } = req.body;
 
-
+    // ================= FACILITIES =================
     if (!facilities) facilities = [];
     if (!Array.isArray(facilities)) facilities = [facilities];
-
 
     let customFacilityIds = [];
 
@@ -271,15 +298,45 @@ router.put("/:id", upload.array("images", 5), async (req, res) => {
       }
     }
 
-
     const allFacilities = [...facilities, ...customFacilityIds];
 
+    // ================= POLICIES =================
+    if (!policies) policies = [];
+    if (!Array.isArray(policies)) policies = [policies];
 
+    let customPolicyIds = [];
+
+    if (customPolicies) {
+      const customArray = Object.values(customPolicies);
+
+      for (let p of customArray) {
+        if (!p.name) continue;
+
+        let existing = await Policies.findOne({
+          name: p.name.toLowerCase()
+        });
+
+        if (existing) {
+          customPolicyIds.push(existing._id);
+        } else {
+          const newPolicy = await Policies.create({
+            name: p.name,
+            type: p.type,
+            icon: p.icon
+          });
+
+          customPolicyIds.push(newPolicy._id);
+        }
+      }
+    }
+
+    const allPolicies = [...policies, ...customPolicyIds];
+
+    // ================= NEARBY =================
     let nearbyArray = [];
     if (nearbyPlaces) {
       nearbyArray = Object.values(nearbyPlaces);
     }
-
 
     let updateData = {
       title,
@@ -293,10 +350,11 @@ router.put("/:id", upload.array("images", 5), async (req, res) => {
       status,
       availableFrom,
       facilities: allFacilities,
+      policies: allPolicies,
       nearbyPlaces: nearbyArray
     };
 
-    // ✅ APPEND NEW IMAGES
+    // ================= IMAGES =================
     if (req.files && req.files.length > 0) {
       const newImages = [];
 
@@ -312,12 +370,11 @@ router.put("/:id", upload.array("images", 5), async (req, res) => {
       updateData.$push = { images: { $each: newImages } };
     }
 
-    const updatedListing = await Listing.findByIdAndUpdate(
-      id,
-      updateData,
-      { new: true, runValidators: true }
-    );
-
+    // ✅ FIXED HERE
+    await Listing.findByIdAndUpdate(id, updateData, {
+      returnDocument: "after",
+      runValidators: true
+    });
 
     res.redirect(`/admin/listing/${id}`);
 
@@ -327,23 +384,17 @@ router.put("/:id", upload.array("images", 5), async (req, res) => {
   }
 });
 
-
 // ===============================
-// ✅ DELETE LISTING
+// ✅ DELETE
 // ===============================
 router.delete("/:id", async (req, res) => {
   try {
-    const { id } = req.params;
-
-    await Listing.findByIdAndDelete(id);
-
+    await Listing.findByIdAndDelete(req.params.id);
     res.redirect("/admin/listing");
-
   } catch (err) {
     console.error(err);
     res.status(500).send("Error deleting listing");
   }
 });
-
 
 module.exports = router;

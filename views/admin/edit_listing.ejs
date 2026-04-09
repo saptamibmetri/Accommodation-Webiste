@@ -1,15 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
-</head>
-<body>
-  <!DOCTYPE html>
-
-<html lang="en">
-<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Edit Property</title>
@@ -20,185 +11,164 @@
 
 <div class="container">
 
-  <form action="/admin/listing/<%= listing._id %>?_method=PUT" method="POST" enctype="multipart/form-data" class="form">
+<form action="/admin/listing/<%= listing._id %>?_method=PUT" method="POST" enctype="multipart/form-data" class="form">
 
 <h1>Edit Property</h1>
 
 <!-- BASIC -->
 <div class="grid-2">
-  <div>
-    <label>Title</label>
-    <input type="text" name="title" value="<%= listing.title %>" required />
-  </div>
+  <input type="text" name="title" value="<%= listing.title %>" required />
 
-  <div>
-    <label>Property Type</label>
-    <select name="propertyType" required>
-      <option value="">Select</option>
-      <option <%= listing.propertyType === "Boys PG" ? "selected" : "" %>>Boys PG</option>
-      <option <%= listing.propertyType === "Girls PG" ? "selected" : "" %>>Girls PG</option>
-      <option <%= listing.propertyType === "Flat" ? "selected" : "" %>>Flat</option>
-    </select>
-  </div>
+  <select name="propertyType" required>
+    <option value="">Select</option>
+    <option <%= listing.propertyType==="Boys PG"?"selected":"" %>>Boys PG</option>
+    <option <%= listing.propertyType==="Girls PG"?"selected":"" %>>Girls PG</option>
+    <option <%= listing.propertyType==="Flat"?"selected":"" %>>Flat</option>
+  </select>
 </div>
 
 <!-- DESCRIPTION -->
-<div>
-  <label>Description</label>
-  <textarea name="description" rows="3" required><%= listing.description %></textarea>
-</div>
+<textarea name="description" rows="3" required><%= listing.description %></textarea>
 
 <!-- ROOM / PRICE -->
 <div class="grid-3">
-  <div>
-    <label>Room Capacity</label>
-    <input type="number" name="roomCapacity" value="<%= listing.roomCapacity %>" required />
-  </div>
-
-  <div>
-    <label>Monthly Rent</label>
-    <input type="number" name="monthlyRent" value="<%= listing.monthlyRent %>" required />
-  </div>
-
-  <div>
-    <label>Deposit</label>
-    <input type="number" name="deposit" value="<%= listing.deposit %>" />
-  </div>
+  <input type="number" name="roomCapacity" value="<%= listing.roomCapacity %>" required />
+  <input type="number" name="monthlyRent" value="<%= listing.monthlyRent %>" required />
+  <input type="number" name="deposit" value="<%= listing.deposit %>" />
 </div>
 
 <!-- LOCATION -->
 <h2>Location</h2>
 <div class="grid-3">
-  <div>
-    <label>City</label>
-    <input name="location[city]" value="<%= listing.location?.city || '' %>" required />
-  </div>
-
-  <div>
-    <label>Area</label>
-    <input name="location[area]" value="<%= listing.location?.area || '' %>" required />
-  </div>
-
-  <div>
-    <label>Full Address</label>
-    <input name="location[address]" value="<%= listing.location?.address || '' %>" required />
-  </div>
+  <input name="location[city]" value="<%= listing.location?.city || '' %>" required />
+  <input name="location[area]" value="<%= listing.location?.area || '' %>" required />
+  <input name="location[address]" value="<%= listing.location?.address || '' %>" required />
 </div>
 
 <!-- CONTACT -->
-<div>
-  <label>Contact Number</label>
-  <input name="contactNumber" value="<%= listing.contactNumber %>" required />
-</div>
+<input name="contactNumber" value="<%= listing.contactNumber %>" required />
 
 <!-- STATUS -->
 <div class="grid-2">
-  <div>
-    <label>Status</label>
-    <select name="status">
-      <option value="available" <%= listing.status === "available" ? "selected" : "" %>>Available</option>
-      <option value="occupied" <%= listing.status === "occupied" ? "selected" : "" %>>Occupied</option>
-    </select>
-  </div>
+  <select name="status">
+    <option value="available" <%= listing.status==="available"?"selected":"" %>>Available</option>
+    <option value="occupied" <%= listing.status==="occupied"?"selected":"" %>>Occupied</option>
+  </select>
 
-  <div>
-    <label>Available From</label>
-    <input 
-      type="date" 
-      name="availableFrom"
-      value="<%= listing.availableFrom ? new Date(listing.availableFrom).toISOString().split('T')[0] : '' %>" 
-    />
-  </div>
+  <input type="date" name="availableFrom"
+    value="<%= listing.availableFrom ? new Date(listing.availableFrom).toISOString().split('T')[0] : '' %>" />
 </div>
 
 <!-- FACILITIES -->
 <h2>Facilities</h2>
-
 <div class="facilities">
   <% facilities.forEach(f => { %>
     <label class="chip">
-      <input 
-        type="checkbox" 
-        name="facilities" 
-        value="<%= f._id %>"
-        <%= (listing.facilities || []).some(lf => lf._id.toString() === f._id.toString()) ? "checked" : "" %>
-      />
+      <input type="checkbox" name="facilities" value="<%= f._id %>"
+      <%= (listing.facilities || []).some(lf => lf._id.toString() === f._id.toString()) ? "checked" : "" %> />
       <span><%= f.icon || "⚙️" %> <%= f.name %></span>
     </label>
   <% }) %>
 </div>
 
 <!-- CUSTOM FACILITY -->
-<h3>Add Custom Facility</h3>
-
 <div class="custom-box">
-  <input type="text" id="customFacility" placeholder="Facility name" />
-  <input type="text" id="customIcon" placeholder="Emoji" />
+  <input id="customFacility" placeholder="Facility name" />
+  <input id="customIcon" placeholder="Emoji" />
   <button type="button" onclick="addFacility()">Add</button>
 </div>
-
 <div id="customList"></div>
+
+<!-- POLICIES -->
+<h2>Policies</h2>
+<div class="policies">
+  <% policies.forEach(p => { %>
+    <label class="policy-chip">
+      <input type="checkbox" name="policies" value="<%= p._id %>"
+      <%= (listing.policies || []).some(lp => lp._id.toString() === p._id.toString()) ? "checked" : "" %> />
+
+      <span>
+        <%= p.icon || "📜" %> <%= p.name %>
+        <span class="policy-tag"><%= p.type %></span>
+      </span>
+    </label>
+  <% }) %>
+</div>
+
+<!-- CUSTOM POLICY -->
+<div class="custom-box">
+  <input id="customPolicyName" placeholder="Policy name" />
+
+  <select id="customPolicyType">
+    <option value="general">General</option>
+    <option value="restriction">Restriction</option>
+    <option value="timing">Timing</option>
+  </select>
+
+  <input id="customPolicyIcon" placeholder="Emoji" />
+
+  <button type="button" onclick="addPolicy()">Add</button>
+</div>
+
+<div id="customPolicyList"></div>
 
 <!-- NEARBY -->
 <h2>Nearby Places</h2>
-
 <div id="nearbyContainer">
   <% (listing.nearbyPlaces || []).forEach((p, i) => { %>
     <div class="nearby-row">
       <input name="nearbyPlaces[<%= i %>][name]" value="<%= p.name %>" required />
       <input name="nearbyPlaces[<%= i %>][type]" value="<%= p.type %>" required />
-      <input name="nearbyPlaces[<%= i %>][distance]" type="number" value="<%= p.distance %>" required />
+      <input name="nearbyPlaces[<%= i %>][distance]" value="<%= p.distance %>" required />
     </div>
   <% }) %>
 </div>
 
-<button type="button" onclick="addNearby()">+ Add Nearby</button>
+<button type="button" class="add-btn" onclick="addNearby()">+ Add Nearby</button>
 
 <!-- IMAGES -->
 <h2>Existing Images</h2>
 <div>
   <% (listing.images || []).forEach(img => { %>
-    <img src="<%= img.url %>" width="120" style="margin:5px;" />
+    <img src="<%= img.url %>" width="100" style="margin:5px;" />
   <% }) %>
 </div>
 
-
-<h2>Upload New Images</h2>
+<h2>Add New Images</h2>
 <input type="file" name="images" multiple />
 
 <!-- SUBMIT -->
 <button class="submit">Update Property</button>
 
-  </form>
+</form>
 </div>
 
+<div id="nearbyContainer" data-length="<%= (listing.nearbyPlaces || []).length %>"></div>
 <script>
-let nearbyIndex = parseInt("<%= (listing.nearbyPlaces && listing.nearbyPlaces.length) || 0 %>");
-let facilityIndex = 0;
 
+let facilityIndex = 0;
+let policyIndex = 0;
+<div id="nearbyContainer" data-length="<%= (listing.nearbyPlaces || []).length %>"></div>
 // ADD NEARBY
 function addNearby() {
-  const container = document.getElementById("nearbyContainer");
-
   const div = document.createElement("div");
   div.className = "nearby-row";
 
   div.innerHTML = `
     <input name="nearbyPlaces[${nearbyIndex}][name]" placeholder="Place name" required />
     <input name="nearbyPlaces[${nearbyIndex}][type]" placeholder="Type" required />
-    <input name="nearbyPlaces[${nearbyIndex}][distance]" type="number" placeholder="KM" required />
+    <input name="nearbyPlaces[${nearbyIndex}][distance]" placeholder="KM" required />
   `;
 
-  container.appendChild(div);
+  document.getElementById("nearbyContainer").appendChild(div);
   nearbyIndex++;
 }
 
-// ADD CUSTOM FACILITY
+// ADD FACILITY
 function addFacility() {
   const name = document.getElementById("customFacility").value.trim();
   const icon = document.getElementById("customIcon").value.trim();
-
-  if (!name) return alert("Enter facility name");
+  if (!name) return;
 
   const div = document.createElement("div");
   div.className = "chip active";
@@ -211,16 +181,38 @@ function addFacility() {
   `;
 
   document.getElementById("customList").appendChild(div);
-
-  document.getElementById("customFacility").value = "";
-  document.getElementById("customIcon").value = "";
-
   facilityIndex++;
 }
-</script>
 
-</body>
-</html>
+// ADD POLICY
+function addPolicy() {
+  const name = document.getElementById("customPolicyName").value.trim();
+  const type = document.getElementById("customPolicyType").value;
+  const icon = document.getElementById("customPolicyIcon").value.trim();
+
+  if (!name) return;
+
+  const classMap = {
+    restriction: "policy-restriction",
+    timing: "policy-timing",
+    general: "policy-general"
+  };
+
+  const div = document.createElement("div");
+  div.className = `chip active ${classMap[type]}`;
+
+  div.innerHTML = `
+    <input type="hidden" name="customPolicies[${policyIndex}][name]" value="${name}" />
+    <input type="hidden" name="customPolicies[${policyIndex}][type]" value="${type}" />
+    <input type="hidden" name="customPolicies[${policyIndex}][icon]" value="${icon}" />
+    <span>${icon || "📜"} ${name} (${type})</span>
+    <button type="button" onclick="this.parentElement.remove()">❌</button>
+  `;
+
+  document.getElementById("customPolicyList").appendChild(div);
+  policyIndex++;
+}
+</script>
 
 </body>
 </html>

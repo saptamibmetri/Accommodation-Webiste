@@ -161,6 +161,91 @@ input[type="file"] {
   background: #2563eb;
 }
 
+/* POLICIES (same base as facilities, but slightly enhanced) */
+
+.policies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* reuse chip but allow better visual grouping */
+.policy-chip {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid #1e293b;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  transition: all 0.2s ease;
+}
+
+.policy-chip input {
+  display: none;
+}
+
+.policy-chip:has(input:checked),
+.policy-chip.active {
+  background: #22c55e; /* green for policies (different from facilities) */
+  color: white;
+  border-color: #22c55e;
+}
+
+.policy-chip:hover {
+  border-color: #22c55e;
+}
+
+/* POLICY TYPE TAG (restriction/timing/general) */
+.policy-tag {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.1);
+  color: #cbd5f5;
+  margin-left: 6px;
+}
+
+/* CUSTOM POLICY INPUT IMPROVEMENT */
+.custom-box select {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #1e293b;
+  background: #020617;
+  color: white;
+}
+
+/* CUSTOM POLICY LIST */
+#customPolicyList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* ACTIVE CUSTOM POLICY CHIP */
+#customPolicyList .chip.active {
+  background: #22c55e;
+}
+
+/* OPTIONAL: DIFFERENT COLORS BASED ON TYPE */
+.policy-restriction {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: #ef4444;
+}
+
+.policy-timing {
+  background: rgba(59, 130, 246, 0.15);
+  border-color: #3b82f6;
+}
+
+.policy-general {
+  background: rgba(148, 163, 184, 0.15);
+  border-color: #64748b;
+}
+
 /* RESPONSIVE */
 @media (max-width: 768px) {
   .grid-2,

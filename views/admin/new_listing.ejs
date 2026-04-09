@@ -39,9 +39,16 @@
     <!-- ROOM / PRICE -->
     <div class="grid-3">
       <div>
-        <label>Room Capacity</label>
-        <input type="number" name="roomCapacity" min="1" max="10" required />
-      </div>
+  <label>Room Capacity</label>
+  <select name="roomCapacity" required>
+    <option value="">Select</option>
+    <option value="Single Sharing">Single Sharing</option>
+    <option value="Double Sharing">Double Sharing</option>
+    <option value="Triple Sharing">Triple Sharing</option>
+    <option value="Quad Sharing">Quad Sharing</option>
+    <option value="Five Sharing">Five Sharing</option>
+  </select>
+</div>
 
       <div>
         <label>Monthly Rent</label>
@@ -94,7 +101,7 @@
       <% }) %>
     </div>
 
-    <!-- CUSTOM FACILITY (MANUAL EMOJI INPUT) -->
+    <!-- CUSTOM FACILITY -->
     <h3 style="margin-top:20px;">Add Custom Facility</h3>
 
     <div class="custom-box">
@@ -104,6 +111,41 @@
     </div>
 
     <div id="customList"></div>
+
+    <!-- POLICIES -->
+    <h2>Policies</h2>
+
+    <div class="facilities">
+      <% policies.forEach(p => { %>
+        <label class="chip policy-chip">
+          <input type="checkbox" name="policies" value="<%= p._id %>"/>
+          <span>
+            <%= p.icon || "📜" %> 
+            <%= p.name.charAt(0).toUpperCase() + p.name.slice(1) %>
+            <span class="policy-tag"><%= p.type %></span>
+          </span>
+        </label>
+      <% }) %>
+    </div>
+
+    <!-- CUSTOM POLICY -->
+    <h3 style="margin-top:20px;">Add Custom Policy</h3>
+
+    <div class="custom-box">
+      <input type="text" id="customPolicyName" placeholder="Policy (e.g. No Smoking)" />
+
+      <select id="customPolicyType">
+        <option value="general">General</option>
+        <option value="restriction">Restriction</option>
+        <option value="timing">Timing</option>
+      </select>
+
+      <input type="text" id="customPolicyIcon" placeholder="Emoji (optional)" />
+
+      <button type="button" onclick="addPolicy()">Add</button>
+    </div>
+
+    <div id="customPolicyList"></div>
 
     <!-- NEARBY -->
     <h2>Nearby Places</h2>
@@ -125,6 +167,7 @@
 <script>
 let nearbyIndex = 0;
 let facilityIndex = 0;
+let policyIndex = 0;
 
 // ADD NEARBY
 function addNearby() {
@@ -135,15 +178,15 @@ function addNearby() {
 
   div.innerHTML = `
     <input name="nearbyPlaces[${nearbyIndex}][name]" placeholder="Place name" required />
-    <input name="nearbyPlaces[${nearbyIndex}][type]" placeholder="Type (mall, gym)" required />
+    <input name="nearbyPlaces[${nearbyIndex}][type]" placeholder="Type (grocery, gym)" required />
     <input 
-    name="nearbyPlaces[${nearbyIndex}][distance]" 
-    type="number" 
-    step="0.01" 
-    min="0"
-    placeholder="KM (e.g. 0.4)" 
-    required 
-  />
+      name="nearbyPlaces[${nearbyIndex}][distance]" 
+      type="number" 
+      step="0.01" 
+      min="0"
+      placeholder="KM (e.g. 0.4)" 
+      required 
+    />
   `;
 
   container.appendChild(div);
@@ -171,6 +214,41 @@ function addFacility() {
   document.getElementById("customFacility").value = "";
   document.getElementById("customIcon").value = "";
   facilityIndex++;
+}
+
+// ADD CUSTOM POLICY
+function addPolicy() {
+  const name = document.getElementById("customPolicyName").value.trim();
+  const type = document.getElementById("customPolicyType").value;
+  const icon = document.getElementById("customPolicyIcon").value.trim();
+
+  if (!name) return;
+
+  const div = document.createElement("div");
+  div.className = "chip active";
+
+  const classMap = {
+    restriction: "policy-restriction",
+    timing: "policy-timing",
+    general: "policy-general"
+  };
+
+  div.classList.add(classMap[type]);
+
+  div.innerHTML = `
+    <input type="hidden" name="customPolicies[${policyIndex}][name]" value="${name}" />
+    <input type="hidden" name="customPolicies[${policyIndex}][type]" value="${type}" />
+    <input type="hidden" name="customPolicies[${policyIndex}][icon]" value="${icon}" />
+    <span>${icon || "📜"} ${name} (${type})</span>
+  `;
+
+  document.getElementById("customPolicyList").appendChild(div);
+
+  document.getElementById("customPolicyName").value = "";
+  document.getElementById("customPolicyIcon").value = "";
+  document.getElementById("customPolicyType").value = "general";
+
+  policyIndex++;
 }
 </script>
 

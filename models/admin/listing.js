@@ -17,19 +17,24 @@ const listingSchema = new mongoose.Schema(
 
     propertyType: {
       type: String,
-      enum: ["Boys PG", "Girls PG", "Flat"],
+      enum: ["Boys PG", "Girls PG", "Flat" , ],
       required: true,
       index: true,
     },
 
     // 👥 Room Capacity
-    roomCapacity: {
-      type: Number,
-      min: 1,
-      max: 10,
-      required: true,
-      index: true,
-    },
+   roomCapacity: {
+  type: String,
+  enum: [
+    "Single Sharing",
+    "Double Sharing",
+    "Triple Sharing",
+    "Quad Sharing",
+    "Five Sharing"
+  ],
+  required: true,
+  index: true,
+},
 
     // 💰 Pricing
     monthlyRent: {
@@ -59,25 +64,43 @@ const listingSchema = new mongoose.Schema(
         type: String,
         required: true,
       },
-      
+
+      // 🌍 Geo Coordinates (for map + nearby search)
+      // coordinates: {
+      //   type: {
+      //     type: String,
+      //     enum: ["Point"],
+      //     default: "Point",
+      //   },
+      //   coordinates: {
+      //     type: [Number], // [longitude, latitude]
+      //   },
+      // },
     },
 
     // 📞 Contact
     contactNumber: {
       type: String,
       required: true,
+      trim: true,
       match: [/^[6-9]\d{9}$/, "Invalid phone number"],
     },
 
     // 🏢 Facilities (Reference)
-    facilities: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Facility",
-      },
-    ],
+    facilities: {
+      type: [mongoose.Schema.Types.ObjectId],
+      ref: "Facility",
+      default: [],
+    },
 
-    // 📍 Nearby Places (Custom per listing)
+    // 📜 Rules (House Rules)
+    policies: {
+      type: [mongoose.Schema.Types.ObjectId],
+      ref: "Policies",
+      default: [],
+    },
+
+    // 📍 Nearby Places
     nearbyPlaces: [
       {
         name: {
@@ -85,9 +108,8 @@ const listingSchema = new mongoose.Schema(
           required: true,
           trim: true,
         },
-
         type: {
-          type: String, // fully custom (temple, gym, mall, etc.)
+          type: String, // grocery, gym, hospital, etc.
           required: true,
           lowercase: true,
           trim: true,
@@ -126,14 +148,13 @@ const listingSchema = new mongoose.Schema(
     availableFrom: {
       type: Date,
     },
-
-  
   },
   { timestamps: true }
 );
 
-// 🔥 Index for nearby search
+// 🔥 Indexes
 // listingSchema.index({ "nearbyPlaces.type": 1 });
+listingSchema.index({ "location.coordinates": "2dsphere" });
 
 const Listing = mongoose.model("Listing", listingSchema);
 module.exports = Listing;

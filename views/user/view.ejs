@@ -1,12 +1,4 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
-</head>
-<body>
-  <!DOCTYPE html>
 
 <html lang="en">
 <head>
@@ -29,7 +21,6 @@
 
 <!-- IMAGE SLIDER -->
 <div class="image-box">
-
   <button class="nav prev" onclick="prevSlide()">❮</button>
 
   <div class="slider">
@@ -39,7 +30,6 @@
   </div>
 
   <button class="nav next" onclick="nextSlide()">❯</button>
-
 </div>
 
 <!-- TITLE -->
@@ -50,7 +40,9 @@
   <h1><%= listings.title %></h1>
 
   <p class="location">
-    📍 <%= listings.location.address %>, <%= listings.location.area %>, <%= listings.location.city %>
+    📍 <%= listings.location.address %>, 
+    <%= listings.location.area %>, 
+    <%= listings.location.city %>
   </p>
 </div>
 
@@ -75,12 +67,33 @@
 <!-- FACILITIES -->
 <h2>Facilities</h2>
 <div class="facilities-grid">
-  <% listings.facilities.forEach(f => { %>
+  <% (listings.facilities || []).forEach(f => { %>
     <div class="facility">
       <span class="icon"><%= f.icon %></span>
       <span><%= f.name.toUpperCase() %></span>
     </div>
   <% }) %>
+</div>
+
+<!-- ✅ POLICIES (NEW SECTION) -->
+<h2>Policies</h2>
+<div class="nearby">
+  <% if (listings.policies && listings.policies.length > 0) { %>
+    
+    <% listings.policies.forEach(p => { %>
+      <span class="chip 
+        <%= p.type === 'restriction' ? 'policy-restriction' : '' %>
+        <%= p.type === 'timing' ? 'policy-timing' : '' %>
+        <%= p.type === 'general' ? 'policy-general' : '' %>
+      ">
+        <%= p.icon.toUpperCase() || "📜" %> 
+        <%= p.name.toUpperCase() %>
+      </span>
+    <% }) %>
+
+  <% } else { %>
+    <p style="color:#94a3b8;">No policies added</p>
+  <% } %>
 </div>
 
 <!-- DESCRIPTION -->
@@ -90,7 +103,7 @@
 <!-- NEARBY -->
 <h2>Nearby</h2>
 <div class="nearby">
-  <% listings.nearbyPlaces.forEach(p => { %>
+  <% (listings.nearbyPlaces || []).forEach(p => { %>
     <span class="chip">
       <%= p.name %> (<%= p.distance %> km)
     </span>
@@ -98,14 +111,11 @@
 </div>
 
 
-
   </div>
 
   <!-- RIGHT -->
 
-
   <div class="right">
-    
     <div class="card">
       <h3>Monthly Rent</h3>
       <h2>₹<%= listings.monthlyRent %> / Month</h2>
@@ -113,9 +123,8 @@
 
 
   <a href="tel:<%= listings.contactNumber %>" class="btn call">
-    📞  <%= listings.contactNumber%>
+    📞 <%= listings.contactNumber %>
   </a>
-  
 
   <a href="https://wa.me/<%= listings.contactNumber %>" class="btn whatsapp">
     WhatsApp
@@ -148,10 +157,7 @@ function nextSlide() {
 function prevSlide() {
   showSlide(currentSlide - 1);
 }
+
 </script>
-
-</body>
-</html>
-
 </body>
 </html>

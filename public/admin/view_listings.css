@@ -34,7 +34,6 @@
 
 /* ── BODY ────────────────────────────────────────────── */
 body {
-  
   font-family: var(--font-body);
   background: var(--bg-base);
   color: var(--text-primary);
@@ -94,7 +93,7 @@ body {
   position: relative;
   border-radius: 18px;
   overflow: hidden;
-  height: 600px;
+  height: 665px;
   background: #000;
 }
 
@@ -109,7 +108,6 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-
   opacity: 0;
   transition: opacity 0.4s ease-in-out;
 }
@@ -125,16 +123,13 @@ body {
   top: 50%;
   transform: translateY(-50%);
   z-index: 5;
-
   background: rgba(0,0,0,0.5);
   border: none;
   color: white;
   font-size: 22px;
-
   padding: 10px 14px;
   border-radius: 50%;
   cursor: pointer;
-
   backdrop-filter: blur(6px);
   transition: 0.2s;
 }
@@ -470,6 +465,8 @@ h2::before {
   transform: translateY(-1px);
   box-shadow: 0 6px 24px rgba(59,130,246,0.4);
 }
+
+
 
 /* ── BACK LINK ───────────────────────────────────────── */
 .back-link {
