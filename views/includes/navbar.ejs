@@ -1,47 +1,137 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="/user/navbar.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NestiGo – Navbar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Fraunces:wght@800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/user/navbar.css">
 </head>
 <body>
-    <nav class="navbar">
+
+<!-- ═══════════════════════════════════════
+     NESTIGO NAVBAR  — drop this <nav> block
+     into any page. Keep the <script> too.
+═══════════════════════════════════════ -->
+<nav class="navbar" id="navbar">
   <div class="nav-container">
 
-    <!-- Logo -->
-    <div class="logo">
-      <a href="/">
-        <span class="logo-icon">🏠</span>
-        <span class="logo-text">NestiGo</span>
-      </a>
-    </div>
+    <!-- ── LOGO ── -->
+    <a href="/" class="nav-logo">
+      <div>
+        🏠
+      </div>
+      <span>NestiGo</span>
+    </a>
 
-    <!-- Links -->
-    <ul class="nav-links">
-      <li><a href="/listing" class="active">Home</a></li>
-      <li><a href="/listing">Listings</a></li>
+    <!-- ── DESKTOP LINKS ── -->
+    <ul class="nav-links" id="navLinks">
+      <li><a href="/"         class="nav-link" data-page="home">Home</a></li>
+      <li><a href="/listing"  class="nav-link" data-page="listing">Listings</a></li>
+      <li><a href="/about"    class="nav-link" data-page="about">About</a></li>
+      <li><a href="/contact"  class="nav-link" data-page="contact">Contact</a></li>
     </ul>
 
-    <!-- CTA (optional future use)
+    <!-- ── RIGHT ACTIONS ── -->
     <div class="nav-actions">
-      <a href="/login" class="btn-outline">Login</a>
-      <a href="/signup" class="btn-primary">Sign Up</a>
-    </div> -->
 
-    <!-- Mobile Toggle -->
-    <div class="menu-toggle" onclick="toggleMenu()">
-      ☰
+      <!-- Dark mode toggle -->
+      <button class="nav-theme-btn" id="themeBtn" onclick="navToggleTheme()" title="Toggle theme">
+        <span class="theme-sun">☀️</span>
+        <span class="theme-moon">🌙</span>
+      </button>
+
+      <!-- Auth buttons -->
+      <a href="/login"  class="nav-btn-ghost">Log in</a>
+      <a href="/signup" class="nav-btn-solid">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Sign up
+      </a>
+
+      <!-- Hamburger -->
+      <button class="nav-hamburger" id="hamburger" onclick="navToggleMenu()" aria-label="Toggle menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
     </div>
-
   </div>
+
+  <!-- ── MOBILE DRAWER ── -->
+  <div class="nav-drawer" id="navDrawer">
+    <div class="drawer-inner">
+      <ul class="drawer-links">
+        <li><a href="/"        class="drawer-link" onclick="navToggleMenu()">🏠 Home</a></li>
+        <li><a href="/listing" class="drawer-link" onclick="navToggleMenu()">🔍 Listings</a></li>
+        <li><a href="/about"   class="drawer-link" onclick="navToggleMenu()">ℹ️ About</a></li>
+        <li><a href="/contact" class="drawer-link" onclick="navToggleMenu()">📞 Contact</a></li>
+      </ul>
+      <div class="drawer-actions">
+        <a href="/login"  class="nav-btn-ghost" style="width:100%;justify-content:center">Log in</a>
+        <a href="/signup" class="nav-btn-solid"  style="width:100%;justify-content:center">Sign up free</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backdrop for mobile -->
+  <div class="nav-backdrop" id="navBackdrop" onclick="navToggleMenu()"></div>
 </nav>
 
+<!-- ══════════════════════════════════════
+     NAVBAR SCRIPT — keep this in every page
+══════════════════════════════════════ -->
 <script>
-  function toggleMenu() {
-    document.querySelector(".nav-links").classList.toggle("active");
+  /* ── Active link detection ── */
+  (function () {
+    const path = window.location.pathname;
+    document.querySelectorAll('.nav-link').forEach(link => {
+      const page = link.getAttribute('data-page');
+      const href = link.getAttribute('href');
+      if (path === href || (path === '/' && page === 'home') || (path.startsWith(href) && href !== '/')) {
+        link.classList.add('active');
+      }
+    });
+  })();
+
+  /* ── Dark Mode ── */
+  const _savedTheme = localStorage.getItem('nestigoTheme') || 'light';
+  document.documentElement.setAttribute('data-theme', _savedTheme);
+  document.getElementById('themeBtn').setAttribute('data-theme', _savedTheme);
+
+  function navToggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').setAttribute('data-theme', next);
+    localStorage.setItem('nestigoTheme', next);
   }
+
+  /* ── Mobile Menu ── */
+  function navToggleMenu() {
+    const drawer   = document.getElementById('navDrawer');
+    const burger   = document.getElementById('hamburger');
+    const backdrop = document.getElementById('navBackdrop');
+    const open = drawer.classList.toggle('open');
+    burger.classList.toggle('open', open);
+    backdrop.classList.toggle('show', open);
+    document.body.classList.toggle('nav-lock', open);
+  }
+
+  /* ── Scroll: add shadow ── */
+  window.addEventListener('scroll', function () {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 10);
+  }, { passive: true });
+
+  /* ── Close on Escape ── */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      const drawer = document.getElementById('navDrawer');
+      if (drawer.classList.contains('open')) navToggleMenu();
+    }
+  });
 </script>
+
 </body>
 </html>

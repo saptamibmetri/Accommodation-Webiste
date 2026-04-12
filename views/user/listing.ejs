@@ -1,124 +1,219 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" >
 <head>
   <meta charset="UTF-8" />
-
-  <!-- SEO -->
   <title>Find Student PGs & Flats | No Brokerage | NestiGo</title>
   <meta name="description" content="Find verified PGs, boys PG, girls PG and flats near you. Zero brokerage. Student-friendly stays across India.">
-
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <!-- Font -->
-   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-
-  <!-- CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/user/listing.css" />
 </head>
-
 <body>
-<%- include("../includes/navbar") %>
-  <!-- HERO -->
-  <section class="hero">
-    <h1>
-      Find Your Perfect <br>
-      <span>Student Stay</span>
-    </h1>
 
-    <p>Verified PGs & Flats near your college. <b>Zero brokerage</b>. Student-friendly stays.</p>
+  <%- include("../includes/navbar") %>
 
-    <!-- FILTER -->
-    <div class="filters">
-      <button class="filter-btn active" onclick="filterListings('all', event)">All</button>
-      <button class="filter-btn" onclick="filterListings('boys', event)">Boys PG</button>
-      <button class="filter-btn" onclick="filterListings('girls', event)">Girls PG</button>
-    </div>
-  </section>
+  <div class="listings-layout">
 
+    <!-- ══════════ SIDEBAR ══════════ -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-title">Filters</span>
+        <button class="clear-btn" onclick="clearFilters()">Clear all</button>
+      </div>
 
-  <!-- LISTINGS -->
-  <section class="container">
+      <div class="filter-group">
+        <span class="filter-label">Property Type</span>
+        <div class="chip-wrap">
+          <div class="filter-chip on"  onclick="typeFilter(this,'all')">All</div>
+          <div class="filter-chip"     onclick="typeFilter(this,'boys')">Boys PG</div>
+          <div class="filter-chip"     onclick="typeFilter(this,'girls')">Girls PG</div>
+          <div class="filter-chip"     onclick="typeFilter(this,'flat')">Flat</div>
+          <div class="filter-chip"     onclick="typeFilter(this,'shared')">Shared</div>
+        </div>
+      </div>
 
-    <div class="grid">
+   
 
-      <% listings.forEach(listing => { %>
+      <div class="filter-group">
+        <span class="filter-label">Facilities</span>
+        <div class="chip-wrap">
+          <div class="filter-chip" onclick="this.classList.toggle('on')">📶 WiFi</div>
+          <div class="filter-chip" onclick="this.classList.toggle('on')">🍽️ Food</div>
+          <div class="filter-chip" onclick="this.classList.toggle('on')">❄️ AC</div>
+          <div class="filter-chip" onclick="this.classList.toggle('on')">🚗 Parking</div>
+          <div class="filter-chip" onclick="this.classList.toggle('on')">🧺 Laundry</div>
+          <div class="filter-chip" onclick="this.classList.toggle('on')">🔒 Security</div>
+        </div>
+      </div>
 
-        <article class="card" data-type="<%= listing.propertyType.toLowerCase() %>">
+      <div class="filter-group">
+        <span class="filter-label">Occupancy</span>
+        <div class="chip-wrap">
+          <div class="filter-chip" onclick="this.classList.toggle('on')">Single</div>
+          <div class="filter-chip" onclick="this.classList.toggle('on')">Double</div>
+          <div class="filter-chip" onclick="this.classList.toggle('on')">Triple</div>
+        </div>
+      </div>
 
-          <div class="image">
-           <img 
-  src="<%= (listing.images && listing.images.length > 0) ? listing.images[0].url : '/images/room.webp' %>" 
-  alt="listing"
-/>
+      <button class="apply-filters-btn" onclick="applyFilters()">Apply Filters</button>
+    </aside>
 
-            <span class="category-badge">
-              <%= listing.propertyType %>
-            </span>
+    <!-- ══════════ MAIN ══════════ -->
+    <main class="listings-main">
 
-            <span class="badge <%= listing.status %>">
-              <%= listing.status.charAt(0).toUpperCase() + listing.status.slice(1) %>
-            </span>
-          </div>
+      <div class="listings-topbar">
+        <span class="results-label">
+          <strong id="res-count"><%= listings.length %></strong> properties found
+        </span>
+        <select class="sort-select" onchange="sortListings(this.value)">
+          <option value="">Sort: Recommended</option>
+          <option value="asc">Price: Low → High</option>
+          <option value="desc">Price: High → Low</option>
+        </select>
+      </div>
 
-          <div class="content">
-            <h2><%= listing.title %></h2>
+      <div class="grid stagger" id="listings-grid">
 
-            <p class="location">
-              📍 <%= listing.location.area %>, <%= listing.location.city %>
-            </p>
+        <% listings.forEach(listing => { %>
+          <%
+            const typeRaw  = listing.propertyType.toLowerCase();
+            const typeClass = typeRaw.includes('boys')  ? 'badge-boys'
+                            : typeRaw.includes('girls') ? 'badge-girls'
+                            : typeRaw.includes('flat')  ? 'badge-flat'
+                            : 'badge-shared';
+            const imgSrc = (listing.images && listing.images.length > 0)
+              ? listing.images[0].url : '/images/room.webp';
+          %>
 
-            <p class="desc">
-              <%= listing.description.substring(0, 80) %>...
-            </p>
+          <article
+            class="card"
+            data-type="<%= typeRaw %>"
+            data-price="<%= listing.monthlyRent %>"
+            onclick="window.location.href='/listing/<%= listing._id %>'"
+          >
+            <div class="prop-img-wrap">
+              <img src="<%= imgSrc %>" alt="<%= listing.title %>" loading="lazy" />
+              <div class="prop-img-overlay"></div>
 
-            <div class="facilities">
-              <% if (listing.facilities?.length) { %>
-                <% listing.facilities.slice(0, 3).forEach(f => { %>
+              <span class="prop-type-badge <%= typeClass %>">
+                <%= listing.propertyType.toUpperCase() %>
+              </span>
 
-                  <span> <%= f.icon %>  <%= f.name.toUpperCase()  %></span>
-                <% }) %>
+              <!-- Availability badge — top right -->
+              <span class="avail-badge avail-<%= listing.status %>">
+                <span class="avail-dot"></span>
+                <%= listing.status === 'available' ? 'Available' : 'Occupied' %>
+              </span>
+
+              <div class="prop-bottom-img">
+                <div class="prop-price-badge">
+                  ₹<%= listing.monthlyRent.toLocaleString('en-IN') %><span>/mo</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="prop-body">
+              <div class="prop-title"><%= listing.title %></div>
+
+              <div class="prop-loc">
+                📍 <%= listing.location.area %>, <%= listing.location.city %>
+              </div>
+
+              <% if (listing.facilities && listing.facilities.length > 0) { %>
+                <div class="prop-facs">
+                  <% listing.facilities.slice(0, 4).forEach(f => { %>
+                    <span class="fac-chip"><%= f.icon %> <%= f.name %></span>
+                  <% }) %>
+                  <% if (listing.facilities.length > 4) { %>
+                    <span class="fac-chip">+<%= listing.facilities.length - 4 %></span>
+                  <% } %>
+                </div>
               <% } %>
-            </div>
 
-            <div class="bottom">
-              <h3>₹<%= listing.monthlyRent %>/mo</h3>
-
-              <!-- ✅ ONLY VIEW BUTTON -->
-              <a href="/listing/<%= listing._id %>" class="view-btn">
-                View Details →
-              </a>
+              <div class="prop-footer">
+                <div class="prop-occ">
+                  🚪 <%= listing.roomCapacity %>
+                </div>
+                <a href="/listing/<%= listing._id %>" class="view-btn" onclick="event.stopPropagation()">
+                  View Details →
+                </a>
+              </div>
             </div>
+          </article>
+
+        <% }) %>
+
+        <% if (listings.length === 0) { %>
+          <div class="empty-state">
+            <div class="empty-icon">🏠</div>
+            <h3>No listings found</h3>
+            <p>Try adjusting your filters or check back later.</p>
           </div>
+        <% } %>
 
-        </article>
+      </div>
+    </main>
+  </div>
 
-      <% }) %>
+  <%- include("../includes/footer") %>
 
-    </div>
-
-  </section>
-
-<%- include("../includes/footer") %>
-  <!-- FILTER SCRIPT -->
   <script>
-    function filterListings(type, e) {
-      const cards = document.querySelectorAll(".card");
-      const buttons = document.querySelectorAll(".filter-btn");
+    let currentType = 'all';
 
-      buttons.forEach(btn => btn.classList.remove("active"));
-      e.target.classList.add("active");
+    function typeFilter(el, type) {
+      currentType = type;
+      document.querySelectorAll('.filter-chip[onclick*="typeFilter"]')
+        .forEach(c => c.classList.remove('on'));
+      el.classList.add('on');
+    }
+
+    function applyFilters() {
+      const minVal = parseInt(document.getElementById('f-min').value) || 0;
+      const maxVal = parseInt(document.getElementById('f-max').value) || Infinity;
+      const cards  = document.querySelectorAll('.card');
+      let visible  = 0;
 
       cards.forEach(card => {
-        const t = card.dataset.type;
+        const t     = card.dataset.type || '';
+        const price = parseInt(card.dataset.price) || 0;
 
-        if (type === "all") card.style.display = "block";
-        else if (type === "boys" && t.includes("boys")) card.style.display = "block";
-        else if (type === "girls" && t.includes("girls")) card.style.display = "block";
-        else card.style.display = "none";
+        const typeMatch = currentType === 'all'
+          || (currentType === 'boys'   && t.includes('boys'))
+          || (currentType === 'girls'  && t.includes('girls'))
+          || (currentType === 'flat'   && t.includes('flat'))
+          || (currentType === 'shared' && t.includes('shared'));
+
+        const show = typeMatch && price >= minVal && price <= maxVal;
+        card.style.display = show ? 'block' : 'none';
+        if (show) visible++;
       });
-    }
-  </script>
 
+      document.getElementById('res-count').textContent = visible;
+    }
+
+    function sortListings(val) {
+      const grid  = document.getElementById('listings-grid');
+      const cards = Array.from(grid.querySelectorAll('.card'));
+      cards.sort((a, b) => {
+        const pa = parseInt(a.dataset.price) || 0;
+        const pb = parseInt(b.dataset.price) || 0;
+        return val === 'asc' ? pa - pb : val === 'desc' ? pb - pa : 0;
+      });
+      cards.forEach(c => grid.appendChild(c));
+    }
+
+    function clearFilters() {
+      currentType = 'all';
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('on'));
+      document.querySelector('.filter-chip[onclick*="\'all\'"]').classList.add('on');
+      document.getElementById('f-min').value = '';
+      document.getElementById('f-max').value = '';
+      document.querySelectorAll('.card').forEach(c => c.style.display = 'block');
+      document.getElementById('res-count').textContent =
+        document.querySelectorAll('.card').length;
+    }
+
+  </script>
 </body>
 </html>

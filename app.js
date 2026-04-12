@@ -45,9 +45,12 @@ const loginRoutes = require("./routes/admin/login.routes");
 app.use("/admin", loginRoutes);
 
 
-// DEFAULT ROUTE
+app.get("/", (req, res) => {
+  res.render("user/home.ejs");   // this will render views/home.ejs
+});
+
 app.use((req, res) => {
-  res.redirect("/listing");
+  res.redirect("/");
 });
 
 // SERVER START
