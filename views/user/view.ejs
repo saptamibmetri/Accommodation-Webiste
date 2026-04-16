@@ -1,162 +1,368 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Listing Details</title>
-
+  <title><%= listings.title %> — NestiGo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Fraunces:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/user/navbar.css">
   <link rel="stylesheet" href="/admin/view_listings.css">
 </head>
 <body>
 
 <%- include("../includes/navbar") %>
 
-<div class="container">
+<div class="listing-page">
 
-  <!-- LEFT -->
+  <!-- ── BACK LINK ── -->
+  <a href="/listings" class="back-link">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 12H5M12 5l-7 7 7 7"/>
+    </svg>
+    Back to Listings
+  </a>
 
-  <div class="left">
-
-<!-- IMAGE SLIDER -->
-<div class="image-box">
-  <button class="nav prev" onclick="prevSlide()">❮</button>
-
-  <div class="slider">
-    <% (listings.images || []).forEach((img, i) => { %>
-      <img src="<%= img.url %>" class="slide <%= i === 0 ? 'active' : '' %>">
-    <% }) %>
-  </div>
-
-  <button class="nav next" onclick="nextSlide()">❯</button>
-</div>
-
-<!-- TITLE -->
-<div class="title-section">
-  <span class="badge"><%= listings.propertyType.toUpperCase() %></span>
-  <span class="status"><%= listings.status.toUpperCase() %></span>
-
-  <h1><%= listings.title %></h1>
-
-  <p class="location">
-    📍 <%= listings.location.address %>, 
-    <%= listings.location.area %>, 
-    <%= listings.location.city %>
-  </p>
-</div>
-
-<!-- INFO -->
-<div class="info-grid">
-  <div class="info-card">
-    <p>Occupancy</p>
-    <h3><%= listings.roomCapacity %> </h3>
-  </div>
-
-  <div class="info-card">
-    <p>Area</p>
-    <h3><%= listings.location.area %></h3>
-  </div>
-
-  <div class="info-card">
-    <p>City</p>
-    <h3><%= listings.location.city %></h3>
-  </div>
-</div>
-
-<!-- FACILITIES -->
-<h2>Facilities</h2>
-<div class="facilities-grid">
-  <% (listings.facilities || []).forEach(f => { %>
-    <div class="facility">
-      <span class="icon"><%= f.icon %></span>
-      <span><%= f.name.toUpperCase() %></span>
+  <!-- ══════════════════════════════════════
+       GALLERY — desktop grid with slider
+  ═══════════════════════════════════════ -->
+  <% const imgs = listings.images || []; %>
+  <% if (imgs.length > 0) { %>
+  <div class="gallery-grid">
+    <!-- Main slider area -->
+    <div class="gallery-main">
+      <% imgs.forEach(function(img, i) { %>
+        <img src="<%= img.url %>" class="grid-slide <%= i === 0 ? 'active' : '' %>" alt="<%= listings.title %> - Photo <%= i + 1 %>">
+      <% }); %>
+      <% if (imgs.length > 1) { %>
+        <button class="grid-nav prev" onclick="prevGridSlide()" aria-label="Previous">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+        <button class="grid-nav next" onclick="nextGridSlide()" aria-label="Next">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18l6-6-6-6"/>
+          </svg>
+        </button>
+        <div class="grid-counter">
+          <span id="gridCurrentSlide">1</span> / <span id="gridTotalSlides"><%= imgs.length %></span>
+        </div>
+      <% } %>
     </div>
-  <% }) %>
-</div>
-
-<!-- ✅ POLICIES (NEW SECTION) -->
-<h2>Policies</h2>
-<div class="nearby">
-  <% if (listings.policies && listings.policies.length > 0) { %>
     
-    <% listings.policies.forEach(p => { %>
-      <span class="chip 
-        <%= p.type === 'restriction' ? 'policy-restriction' : '' %>
-        <%= p.type === 'timing' ? 'policy-timing' : '' %>
-        <%= p.type === 'general' ? 'policy-general' : '' %>
-      ">
-        <%= p.icon.toUpperCase() || "📜" %> 
-        <%= p.name.toUpperCase() %>
-      </span>
-    <% }) %>
-
-  <% } else { %>
-    <p style="color:#94a3b8;">No policies added</p>
+    <!-- Thumbnail area -->
+    <% if (imgs.length >= 2) { %>
+      <div class="gallery-thumb" onclick="goToGridSlide(1)">
+        <img src="<%= imgs[1].url %>" alt="">
+        <div class="thumb-indicator" data-index="1"></div>
+      </div>
+    <% } %>
+    
+    <% if (imgs.length >= 3) { %>
+      <div class="gallery-thumb" onclick="goToGridSlide(2)">
+        <img src="<%= imgs[2].url %>" alt="">
+        <div class="thumb-indicator" data-index="2"></div>
+      </div>
+    <% } else if (imgs.length === 2) { %>
+      <div class="gallery-thumb gallery-thumb-all" onclick="showAllPhotos()">
+        <img src="<%= imgs[0].url %>" alt="">
+        <div class="gallery-overlay">
+          <div class="gallery-overlay-icon">🖼️</div>
+          View All Photos
+        </div>
+      </div>
+    <% } else if (imgs.length > 3) { %>
+      <div class="gallery-thumb gallery-thumb-all" onclick="showAllPhotos()">
+        <img src="<%= imgs[2].url %>" alt="">
+        <div class="gallery-overlay">
+          <div class="gallery-overlay-icon">🖼️</div>
+          View All <%= imgs.length %> Photos
+        </div>
+      </div>
+    <% } %>
+  </div>
   <% } %>
-</div>
 
-<!-- DESCRIPTION -->
-<h2>About</h2>
-<p class="desc"><%= listings.description %></p>
-
-<!-- NEARBY -->
-<h2>Nearby</h2>
-<div class="nearby">
-  <% (listings.nearbyPlaces || []).forEach(p => { %>
-    <span class="chip">
-      <%= p.name %> (<%= p.distance %> km)
-    </span>
-  <% }) %>
-</div>
-
-
+  <!-- ── MOBILE SLIDER ── -->
+  <div class="gallery-slider">
+    <button class="slider-nav slider-prev" onclick="prevSlide()" aria-label="Previous">&#10094;</button>
+    <% imgs.forEach(function(img, i) { %>
+      <img src="<%= img.url %>" class="slide <%= i === 0 ? 'active' : '' %>" alt="Photo <%= i + 1 %>">
+    <% }); %>
+    <button class="slider-nav slider-next" onclick="nextSlide()" aria-label="Next">&#10095;</button>
+    <div class="slider-dots" id="sliderDots"></div>
   </div>
 
-  <!-- RIGHT -->
+  <!-- ══════════════════════════════════════
+       MAIN LAYOUT
+  ═══════════════════════════════════════ -->
+  <div class="listing-layout">
 
-  <div class="right">
-    <div class="card">
-      <h3>Monthly Rent</h3>
-      <h2>₹<%= listings.monthlyRent %> / Month</h2>
-      <p>Deposit: ₹<%= listings.deposit %></p>
+    <!-- ════════════════
+         LEFT COLUMN
+    ════════════════ -->
+    <div class="listing-left">
 
+      <!-- Title Card -->
+      <div class="l-card">
+        <div class="badges">
+          <span class="badge"><%= listings.propertyType.toUpperCase() %></span>
+          <span class="badge-status <%= listings.status !== 'available' ? 'inactive' : '' %>">
+            <%= listings.status.toUpperCase() %>
+          </span>
+        </div>
 
-  <a href="tel:<%= listings.contactNumber %>" class="btn call">
-    📞 <%= listings.contactNumber %>
-  </a>
+        <h1 class="listing-title"><%= listings.title %></h1>
 
-  <a href="https://wa.me/<%= listings.contactNumber %>" class="btn whatsapp">
-    WhatsApp
-  </a>
-</div>
+        <div class="listing-location">
+          📍 <%= listings.location.address %>, <%= listings.location.area %>, <%= listings.location.city %>
+        </div>
 
+        <% if (listings.rating) { %>
+        <div class="rating-row">
+          <span class="stars">
+            <% for(let i = 1; i <= 5; i++) { %>
+              <%= i <= Math.round(listings.rating) ? '★' : '☆' %>
+            <% } %>
+          </span>
+          <span class="rating-num">⭐ <%= listings.rating %> / 5.0</span>
+        </div>
+        <% } %>
 
-  </div>
+        <!-- Info grid -->
+        <div class="info-grid">
+          <div class="info-card accent">
+            <p>Monthly Rent</p>
+            <h3>₹<%= listings.monthlyRent.toLocaleString('en-IN') %></h3>
+          </div>
+          <div class="info-card">
+            <p>Deposit</p>
+            <h3>₹<%= listings.deposit.toLocaleString('en-IN') %></h3>
+          </div>
+          <div class="info-card">
+            <p>Occupancy</p>
+            <h3><%= listings.roomCapacity %></h3>
+          </div>
+          <div class="info-card">
+            <p>Area</p>
+            <h3><%= listings.location.area %></h3>
+          </div>
+        </div>
+      </div>
 
-</div>
+      <!-- Facilities -->
+      <% if (listings.facilities && listings.facilities.length > 0) { %>
+      <div class="l-card">
+        <div class="section-heading">Facilities</div>
+        <div class="facilities-grid">
+          <% listings.facilities.forEach(function(f) { %>
+          <div class="facility">
+            <span class="facility-icon"><%= f.icon %></span>
+            <span><%= f.name.toUpperCase() %></span>
+          </div>
+          <% }); %>
+        </div>
+      </div>
+      <% } %>
+
+      <!-- Policies -->
+      <div class="l-card">
+        <div class="section-heading">Policies</div>
+        <div class="policies-wrap">
+          <% if (listings.policies && listings.policies.length > 0) { %>
+            <% listings.policies.forEach(function(p) { %>
+            <span class="policy-chip <%= p.type === 'restriction' ? 'restriction' : p.type === 'timing' ? 'timing' : 'general' %>">
+              <%= p.icon || '📜' %> <%= p.name %>
+            </span>
+            <% }); %>
+          <% } else { %>
+            <span style="color: var(--text-4); font-size: 14px;">No policies added yet.</span>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <% if (listings.description) { %>
+      <div class="l-card">
+        <div class="section-heading">About this Property</div>
+        <p class="desc-text"><%= listings.description %></p>
+      </div>
+      <% } %>
+
+      <!-- Nearby Places -->
+      <% if (listings.nearbyPlaces && listings.nearbyPlaces.length > 0) { %>
+      <div class="l-card">
+        <div class="section-heading">Nearby Places</div>
+        <div class="nearby-wrap">
+          <% listings.nearbyPlaces.forEach(function(p) { %>
+          <span class="nearby-chip">
+            📍 <%= p.name %>
+            <span class="nearby-dist"><%= p.distance %> km</span>
+          </span>
+          <% }); %>
+        </div>
+      </div>
+      <% } %>
+
+    </div><!-- /listing-left -->
+
+    <!-- ════════════════
+         RIGHT SIDEBAR
+    ════════════════ -->
+    <div class="listing-right">
+      <div class="price-card">
+
+        <div class="price-label">Monthly Rent</div>
+        <div class="price-amount">
+          ₹<%= listings.monthlyRent.toLocaleString('en-IN') %>
+          <span>/ month</span>
+        </div>
+        <div class="price-deposit">
+          Security deposit: <strong>₹<%= listings.deposit.toLocaleString('en-IN') %></strong>
+        </div>
+
+        <!-- Quick stats -->
+        <div class="sidebar-stats">
+          <div class="sidebar-stat">
+            <p>Occupancy</p>
+            <h4><%= listings.roomCapacity %></h4>
+          </div>
+          <div class="sidebar-stat">
+            <p>City</p>
+            <h4><%= listings.location.city %></h4>
+          </div>
+          <div class="sidebar-stat">
+            <p>Type</p>
+            <h4><%= listings.propertyType %></h4>
+          </div>
+          <div class="sidebar-stat">
+            <p>Status</p>
+            <h4 style="color: var(<%= listings.status === 'available' ? '--green' : '--red' %>)">
+              <%= listings.status %>
+            </h4>
+          </div>
+        </div>
+
+        <!-- CTA Buttons -->
+        <a href="tel:<%= listings.contactNumber %>" class="cta-btn btn-call">
+          📞 <%= listings.contactNumber %>
+        </a>
+        <a href="https://wa.me/<%= listings.contactNumber %>" target="_blank" class="cta-btn btn-whatsapp">
+          💬 WhatsApp
+        </a>
+
+      </div>
+    </div><!-- /listing-right -->
+
+  </div><!-- /listing-layout -->
+</div><!-- /listing-page -->
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
 
 <%- include("../includes/footer") %>
 
 <script>
-let currentSlide = 0;
-const slides = document.querySelectorAll(".slide");
+  /* ══════════════════════════════
+     DESKTOP GRID SLIDER
+  ══════════════════════════════ */
+  let currentGridSlide = 0;
+  const gridSlides = document.querySelectorAll('.gallery-main .grid-slide');
+  const gridCounter = document.getElementById('gridCurrentSlide');
+  const thumbIndicators = document.querySelectorAll('.thumb-indicator');
 
-function showSlide(index) {
-  if (!slides.length) return;
+  function showGridSlide(index) {
+    if (!gridSlides.length) return;
+    
+    // Remove active class from current slide
+    gridSlides[currentGridSlide].classList.remove('active');
+    
+    // Update index (wrap around)
+    currentGridSlide = (index + gridSlides.length) % gridSlides.length;
+    
+    // Add active class to new slide
+    gridSlides[currentGridSlide].classList.add('active');
+    
+    // Update counter
+    if (gridCounter) {
+      gridCounter.textContent = currentGridSlide + 1;
+    }
+    
+    // Update thumbnail indicators
+    thumbIndicators.forEach((indicator, i) => {
+      const thumbIndex = parseInt(indicator.getAttribute('data-index'));
+      if (thumbIndex === currentGridSlide) {
+        indicator.classList.add('active');
+      } else {
+        indicator.classList.remove('active');
+      }
+    });
+  }
 
-  slides.forEach(s => s.classList.remove("active"));
-  currentSlide = (index + slides.length) % slides.length;
-  slides[currentSlide].classList.add("active");
-}
+  function nextGridSlide() {
+    showGridSlide(currentGridSlide + 1);
+  }
 
-function nextSlide() {
-  showSlide(currentSlide + 1);
-}
+  function prevGridSlide() {
+    showGridSlide(currentGridSlide - 1);
+  }
 
-function prevSlide() {
-  showSlide(currentSlide - 1);
-}
+  function goToGridSlide(index) {
+    showGridSlide(index);
+  }
 
+  function showAllPhotos() {
+    showToast('🖼️ Photo gallery feature coming soon!');
+  }
+
+  // Auto-advance desktop grid slider
+  if (gridSlides.length > 1) {
+    setInterval(() => showGridSlide(currentGridSlide + 1), 5000);
+  }
+
+  /* ══════════════════════════════
+     MOBILE SLIDER
+  ══════════════════════════════ */
+  let currentSlide = 0;
+  const slides = document.querySelectorAll('.gallery-slider .slide');
+  const dotsContainer = document.getElementById('sliderDots');
+
+  // Build dots
+  slides.forEach((_, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'slider-dot' + (i === 0 ? ' active' : '');
+    dot.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+    dot.onclick = () => showSlide(i);
+    dotsContainer.appendChild(dot);
+  });
+
+  function showSlide(index) {
+    if (!slides.length) return;
+    slides[currentSlide].classList.remove('active');
+    dotsContainer.children[currentSlide]?.classList.remove('active');
+    currentSlide = (index + slides.length) % slides.length;
+    slides[currentSlide].classList.add('active');
+    dotsContainer.children[currentSlide]?.classList.add('active');
+  }
+
+  function nextSlide() { showSlide(currentSlide + 1); }
+  function prevSlide() { showSlide(currentSlide - 1); }
+
+  // Auto-advance mobile slider
+  if (slides.length > 1) {
+    setInterval(() => showSlide(currentSlide + 1), 4500);
+  }
+
+  /* ══════════════════════════════
+     TOAST
+  ══════════════════════════════ */
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
 </script>
 </body>
 </html>

@@ -17,24 +17,49 @@
 
 <!-- BASIC -->
 <div class="grid-2">
-  <input type="text" name="title" value="<%= listing.title %>" required />
+  <div>
+    <label>Title</label>
+    <input type="text" name="title" value="<%= listing.title %>" required />
+  </div>
 
-  <select name="propertyType" required>
-    <option value="">Select</option>
-    <option <%= listing.propertyType==="Boys PG"?"selected":"" %>>Boys PG</option>
-    <option <%= listing.propertyType==="Girls PG"?"selected":"" %>>Girls PG</option>
-    <option <%= listing.propertyType==="Flat"?"selected":"" %>>Flat</option>
-  </select>
+  <div>
+    <label>Property Type</label>
+    <select name="propertyType" required>
+      <option value="">Select</option>
+      <option <%= listing.propertyType==="Boys PG"?"selected":"" %>>Boys PG</option>
+      <option <%= listing.propertyType==="Girls PG"?"selected":"" %>>Girls PG</option>
+      <option <%= listing.propertyType==="Flat"?"selected":"" %>>Flat</option>
+    </select>
+  </div>
 </div>
 
 <!-- DESCRIPTION -->
+<label>Description</label>
 <textarea name="description" rows="3" required><%= listing.description %></textarea>
 
 <!-- ROOM / PRICE -->
 <div class="grid-3">
-  <input type="number" name="roomCapacity" value="<%= listing.roomCapacity %>" required />
-  <input type="number" name="monthlyRent" value="<%= listing.monthlyRent %>" required />
-  <input type="number" name="deposit" value="<%= listing.deposit %>" />
+  <div>
+    <label>Room Capacity</label>
+    <select name="roomCapacity" required>
+      <option value="">Select</option>
+      <option value="Single Sharing" <%= listing.roomCapacity==="Single Sharing"?"selected":"" %>>Single Sharing</option>
+      <option value="Double Sharing" <%= listing.roomCapacity==="Double Sharing"?"selected":"" %>>Double Sharing</option>
+      <option value="Triple Sharing" <%= listing.roomCapacity==="Triple Sharing"?"selected":"" %>>Triple Sharing</option>
+      <option value="Quad Sharing" <%= listing.roomCapacity==="Quad Sharing"?"selected":"" %>>Quad Sharing</option>
+      <option value="Five Sharing" <%= listing.roomCapacity==="Five Sharing"?"selected":"" %>>Five Sharing</option>
+    </select>
+  </div>
+
+  <div>
+    <label>Monthly Rent</label>
+    <input type="number" name="monthlyRent" value="<%= listing.monthlyRent %>" required />
+  </div>
+
+  <div>
+    <label>Deposit</label>
+    <input type="number" name="deposit" value="<%= listing.deposit %>" />
+  </div>
 </div>
 
 <!-- LOCATION -->
@@ -46,17 +71,24 @@
 </div>
 
 <!-- CONTACT -->
+<label>Contact Number</label>
 <input name="contactNumber" value="<%= listing.contactNumber %>" required />
 
 <!-- STATUS -->
 <div class="grid-2">
-  <select name="status">
-    <option value="available" <%= listing.status==="available"?"selected":"" %>>Available</option>
-    <option value="occupied" <%= listing.status==="occupied"?"selected":"" %>>Occupied</option>
-  </select>
+  <div>
+    <label>Status</label>
+    <select name="status">
+      <option value="available" <%= listing.status==="available"?"selected":"" %>>Available</option>
+      <option value="occupied" <%= listing.status==="occupied"?"selected":"" %>>Occupied</option>
+    </select>
+  </div>
 
-  <input type="date" name="availableFrom"
-    value="<%= listing.availableFrom ? new Date(listing.availableFrom).toISOString().split('T')[0] : '' %>" />
+  <div>
+    <label>Available From</label>
+    <input type="date" name="availableFrom"
+      value="<%= listing.availableFrom ? new Date(listing.availableFrom).toISOString().split('T')[0] : '' %>" />
+  </div>
 </div>
 
 <!-- FACILITIES -->
@@ -143,12 +175,11 @@
 </form>
 </div>
 
-<div id="nearbyContainer" data-length="<%= (listing.nearbyPlaces || []).length %>"></div>
 <script>
-
+let nearbyIndex = <%= (listing.nearbyPlaces || []).length %>;
 let facilityIndex = 0;
 let policyIndex = 0;
-<div id="nearbyContainer" data-length="<%= (listing.nearbyPlaces || []).length %>"></div>
+
 // ADD NEARBY
 function addNearby() {
   const div = document.createElement("div");

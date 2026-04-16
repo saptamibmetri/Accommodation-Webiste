@@ -50,8 +50,8 @@
 html { scroll-behavior: smooth; }
 body {
   font-family: 'Plus Jakarta Sans', sans-serif;
-  /* background: var(--bg); */
-   background: #070D1A !important;
+  background: var(--bg);
+   /* background: #070D1A !important; */
   color: var(--text-primary);
   min-height: 100vh;
   transition: background 0.4s, color 0.4s;
