@@ -112,7 +112,7 @@ router.post("/", upload.array("images", 15), async (req, res) => {
       }
     }
 
-    
+    const allFacilities = [...facilities, ...customFacilityIds];
 
     // ================= POLICIES =================
     if (!policies) policies = [];
