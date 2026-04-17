@@ -23,7 +23,7 @@ router.get("/:id", async (req, res) => {
     return res.status(400).send("Invalid ID");
   }
 
-  const listings = await Listing.findById(id).populate("facilities");
+  const listings = await Listing.findById(id).populate("facilities").populate("policies");
 
   if (!listings) {
     return res.status(404).send("Not found");
