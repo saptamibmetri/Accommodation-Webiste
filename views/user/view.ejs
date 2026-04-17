@@ -173,7 +173,7 @@
           <% if (listings.policies && listings.policies.length > 0) { %>
             <% listings.policies.forEach(function(p) { %>
             <span class="policy-chip <%= p.type === 'restriction' ? 'restriction' : p.type === 'timing' ? 'timing' : 'general' %>">
-              <%= p.icon || '📜' %> <%= p.name %>
+              <%= p.icon || '📜' %> <%= p.name.toUpperCase() %>
             </span>
             <% }); %>
           <% } else { %>
