@@ -33,30 +33,6 @@
         </div>
       </div>
 
-   
-
-      <div class="filter-group">
-        <span class="filter-label">Facilities</span>
-        <div class="chip-wrap">
-          <div class="filter-chip" onclick="this.classList.toggle('on')">📶 WiFi</div>
-          <div class="filter-chip" onclick="this.classList.toggle('on')">🍽️ Food</div>
-          <div class="filter-chip" onclick="this.classList.toggle('on')">❄️ AC</div>
-          <div class="filter-chip" onclick="this.classList.toggle('on')">🚗 Parking</div>
-          <div class="filter-chip" onclick="this.classList.toggle('on')">🧺 Laundry</div>
-          <div class="filter-chip" onclick="this.classList.toggle('on')">🔒 Security</div>
-        </div>
-      </div>
-
-      <div class="filter-group">
-        <span class="filter-label">Occupancy</span>
-        <div class="chip-wrap">
-          <div class="filter-chip" onclick="this.classList.toggle('on')">Single</div>
-          <div class="filter-chip" onclick="this.classList.toggle('on')">Double</div>
-          <div class="filter-chip" onclick="this.classList.toggle('on')">Triple</div>
-        </div>
-      </div>
-
-      <button class="apply-filters-btn" onclick="applyFilters()">Apply Filters</button>
     </aside>
 
     <!-- ══════════ MAIN ══════════ -->
@@ -99,7 +75,6 @@
                 <%= listing.propertyType.toUpperCase() %>
               </span>
 
-              <!-- Availability badge — top right -->
               <span class="avail-badge avail-<%= listing.status %>">
                 <span class="avail-dot"></span>
                 <%= listing.status === 'available' ? 'Available' : 'Occupied' %>
@@ -162,14 +137,22 @@
 
     function typeFilter(el, type) {
       currentType = type;
+
       document.querySelectorAll('.filter-chip[onclick*="typeFilter"]')
         .forEach(c => c.classList.remove('on'));
+
       el.classList.add('on');
+
+      applyFilters(); // ✅ FIX ADDED
     }
 
     function applyFilters() {
-      const minVal = parseInt(document.getElementById('f-min').value) || 0;
-      const maxVal = parseInt(document.getElementById('f-max').value) || Infinity;
+      const minInput = document.getElementById('f-min');
+      const maxInput = document.getElementById('f-max');
+
+      const minVal = minInput ? parseInt(minInput.value) || 0 : 0;
+      const maxVal = maxInput ? parseInt(maxInput.value) || Infinity : Infinity;
+
       const cards  = document.querySelectorAll('.card');
       let visible  = 0;
 
@@ -194,25 +177,33 @@
     function sortListings(val) {
       const grid  = document.getElementById('listings-grid');
       const cards = Array.from(grid.querySelectorAll('.card'));
+
       cards.sort((a, b) => {
         const pa = parseInt(a.dataset.price) || 0;
         const pb = parseInt(b.dataset.price) || 0;
         return val === 'asc' ? pa - pb : val === 'desc' ? pb - pa : 0;
       });
+
       cards.forEach(c => grid.appendChild(c));
     }
 
     function clearFilters() {
       currentType = 'all';
+
       document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('on'));
       document.querySelector('.filter-chip[onclick*="\'all\'"]').classList.add('on');
-      document.getElementById('f-min').value = '';
-      document.getElementById('f-max').value = '';
+
+      const minInput = document.getElementById('f-min');
+      const maxInput = document.getElementById('f-max');
+
+      if (minInput) minInput.value = '';
+      if (maxInput) maxInput.value = '';
+
       document.querySelectorAll('.card').forEach(c => c.style.display = 'block');
+
       document.getElementById('res-count').textContent =
         document.querySelectorAll('.card').length;
     }
-
   </script>
 </body>
 </html>
