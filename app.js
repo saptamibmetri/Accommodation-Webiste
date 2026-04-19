@@ -44,6 +44,12 @@ app.use("/listing", userRoutes);
 const loginRoutes = require("./routes/admin/login.routes");
 app.use("/admin", loginRoutes);
 
+app.get("/login", (req, res) => {
+  res.render("user/login.ejs");
+});
+
+const  userlogin = require("./routes/user/login.routes")
+app.use("/api/auth", userlogin);
 
 app.get("/", (req, res) => {
   res.render("user/home.ejs");   // this will render views/home.ejs
